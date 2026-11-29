@@ -37,13 +37,15 @@ export function toPath(points: Array<[number, number] | null>) {
 }
 
 // A chart, a quiet row of controls and a caption, sitting directly on the page
-export function Figure({ children, caption }: { children: ReactNode; caption: ReactNode }) {
+export function Figure({ children, caption }: { children: ReactNode; caption?: ReactNode }) {
   return (
     <figure className="not-prose mx-0 my-10">
       {children}
-      <figcaption className="mt-4 font-source-serif text-[15px] leading-normal text-chart-muted italic">
-        {caption}
-      </figcaption>
+      {caption && (
+        <figcaption className="mt-4 font-source-serif text-[15px] leading-normal text-chart-muted italic">
+          {caption}
+        </figcaption>
+      )}
     </figure>
   );
 }

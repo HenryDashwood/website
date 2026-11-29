@@ -207,15 +207,7 @@ export default function GriffinLimDemo() {
   const activeTextColor = track === "mel" ? "text-chart-series-2" : "text-chart-series-1";
 
   return (
-    <Figure
-      caption={
-        track === "original"
-          ? "Playing the original 24 kHz recording. Click either spectrogram button above to hear Griffin-Lim reconstruct it from magnitudes alone."
-          : track === "linear"
-            ? `Reconstructing from the 513-bin linear spectrogram after ${iter} iteration${iter === 1 ? "" : "s"} (mismatch ${activeResult ? `${Math.round(activeResult.errors[iter] * 100)}%` : "—"}). Overlapping windows pull the phases into agreement so the vowel becomes periodic again — yet the pulse shape never matches the crisp grey original, leaving a hollow shimmer.`
-            : `Reconstructing from the 80-band mel spectrogram after ${iter} iteration${iter === 1 ? "" : "s"} (mismatch ${activeResult ? `${Math.round(activeResult.errors[iter] * 100)}%` : "—"} vs ${loaded ? `${Math.round(loaded.linearResult.errors[iter] * 100)}%` : "—"} for linear). Averaging 513 bins down to 80 mel bands permanently blurs fine frequency detail before Griffin-Lim starts, raising the error floor and muffling the voice.`
-      }
-    >
+    <Figure>
       <audio
         ref={audioRef}
         src={activeAudioUrl}

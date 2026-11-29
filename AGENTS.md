@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to coding agents when working with code in this repository.
+This file guides coding agents working in this repository.
 
 # Linting and formatting
 
@@ -56,7 +56,7 @@ The `src/lib/posts.ts` module provides:
 
 MDX is configured in `next.config.mjs` with the following plugins:
 
-- `remark-gfm` - GitHub Flavored Markdown
+- `remark-gfm` - GitHub Flavoured Markdown
 - `remark-math` - Maths notation support
 - `rehype-katex` - KaTeX math rendering (requires importing `katex/dist/katex.min.css` in layout)
 - `rehype-pretty-code` - Code syntax highlighting with Shiki
@@ -70,14 +70,14 @@ The site uses Tailwind CSS with custom fonts:
 - Mallory Book (sans-serif for UI, tables, asides)
 - JetBrains Mono (code, from Google Fonts)
 
-Local font files are in `src/app/assets/` and loaded via `next/font/local`; Google fonts via `next/font/google`, both in `src/app/layout.tsx`.
+Local font files are in `src/app/assets/` and loaded via `next/font/local`; Google Fonts via `next/font/google`, both in `src/app/layout.tsx`.
 
 Custom Tailwind classes are defined in `tailwind.config.ts`:
 
 - Font families: `font-source-serif`, `font-arizona-flare`, `font-mallory-book`, `font-code`
-- Custom color: `navBackground` (#faad19)
+- Custom colour: `navBackground` (#faad19)
 
-Typography plugin from `@tailwindcss/typography` is enabled for prose styling.
+The typography plugin from `@tailwindcss/typography` is enabled for prose styling.
 
 ### Component Architecture
 

@@ -32,9 +32,8 @@ export default function HarmonicPhase() {
 
   const phases = useMemo(() => TARGET_ANGLES.map((angle) => angle * scramble), [scramble]);
 
-  const { sumPath, firstThreePaths, peak } = useMemo(() => {
+  const { sumPath, firstThreePaths } = useMemo(() => {
     const pts: [number, number][] = [];
-    let maxVal = 0;
     const samples = 420;
     const values = new Float64Array(samples);
     for (let i = 0; i < samples; i++) {
@@ -44,7 +43,6 @@ export default function HarmonicPhase() {
         y += STRENGTHS[k] * Math.cos(2 * Math.PI * BASE_HZ * (k + 1) * t + phases[k]);
       }
       values[i] = y;
-      maxVal = Math.max(maxVal, Math.abs(y));
     }
     for (let i = 0; i < samples; i++) {
       pts.push([W_LEFT + (i / (samples - 1)) * (W_RIGHT - W_LEFT), W_MID - (values[i] / MAX_SUM) * W_AMP]);
@@ -60,20 +58,14 @@ export default function HarmonicPhase() {
       )
     );
 
-    return { sumPath: toPath(pts), firstThreePaths: individual, peak: maxVal };
+    return { sumPath: toPath(pts), firstThreePaths: individual };
   }, [phases]);
 
   const dialR = 22;
   const dialSpacing = (W_RIGHT - W_LEFT) / COUNT;
 
   return (
-    <Figure
-      caption={
-        scramble === 0
-          ? "All 8 harmonics start at 0°: every wave hits its peak at the exact same instant (every 5.9 ms), stacking up into sharp vocal-fold pulses."
-          : `Same 8 harmonics, same magnitudes — only their phase angles are rotated (${Math.round(scramble * 100)}% scrambled). Because the peaks no longer arrive together, the tall pulses melt into a flatter, smeared ripple (peak drops from ${MAX_SUM.toFixed(1)} to ${peak.toFixed(1)}).`
-      }
-    >
+    <Figure>
       <p className="mb-1 font-mallory-book text-[13px] text-chart-ink">
         1. The 8 harmonic bins — arrow lengths (magnitudes) stay fixed, only angles (phases) turn
       </p>

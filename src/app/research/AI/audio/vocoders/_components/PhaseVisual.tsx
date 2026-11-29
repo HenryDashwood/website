@@ -100,13 +100,7 @@ export default function PhaseVisual() {
   const sign = im >= 0 ? "+" : "−";
 
   return (
-    <Figure
-      caption={
-        view === "single"
-          ? "One Fourier bin is a complex number a + bi, pictured as an arrow: its length is the magnitude (height of the wave) and its angle is the phase (where the wave starts at t = 0). Adding the two fixed reference waves — a·cos (grey) and −b·sin (orange) — reproduces any shift."
-          : "Two harmonics (170 Hz + 340 Hz) with fixed magnitudes. Rotating the 340 Hz arrow reshapes the combined waveform completely, even though the frequency spectrum — and what you hear — stays almost unchanged."
-      }
-    >
+    <Figure>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
           <TextButton active={view === "single"} onClick={() => setView("single")}>

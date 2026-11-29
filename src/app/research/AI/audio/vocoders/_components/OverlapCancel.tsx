@@ -54,15 +54,7 @@ export default function OverlapCancel() {
   const overlapW = toX(OVERLAP_END) - overlapX;
 
   return (
-    <Figure
-      caption={
-        phaseErrDeg === 0
-          ? "Window 1 (dashed blue) and Window 2 (dashed orange) share the same phase: inside the shaded overlap, peaks sit on peaks and their sum (solid dark line) forms a clean, full-height wave."
-          : phaseErrDeg === 180
-            ? "Window 2 is 180° out of phase: peaks in Window 1 land directly on troughs in Window 2. Added together, the solid sum collapses to flat zero in the middle of the overlap."
-            : `Window 2's phase is off by ${phaseErrDeg}°: where the two windows overlap, the waves clash and pinch the solid sum out of shape.`
-      }
-    >
+    <Figure>
       <div className="mb-2 flex flex-wrap items-center justify-end gap-3 font-mallory-book text-[11px] text-chart-muted">
         <span className="flex items-center gap-1 text-chart-series-1">
           <svg viewBox="0 0 14 4" className="h-1 w-3.5" aria-hidden="true">

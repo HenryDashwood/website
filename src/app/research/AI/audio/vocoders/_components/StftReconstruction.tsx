@@ -35,7 +35,6 @@ export default function StftReconstruction() {
     randomPath: string;
     exactUrl: string;
     randomUrl: string;
-    maxErr: number;
     duration: number;
   } | null>(null);
   const [mode, setMode] = useState<Mode>("exact");
@@ -56,11 +55,6 @@ export default function StftReconstruction() {
         const exact = istft(complex);
         const random = istft(withRandomPhase(stftMagnitudes(complex), 42));
 
-        let maxErr = 0;
-        for (let i = 0; i < samples.length; i++) {
-          maxErr = Math.max(maxErr, Math.abs(samples[i] - exact[i]));
-        }
-
         exactUrl = URL.createObjectURL(new Blob([encodeWav(exact, sampleRate)], { type: "audio/wav" }));
         randomUrl = URL.createObjectURL(new Blob([encodeWav(random, sampleRate)], { type: "audio/wav" }));
 
@@ -70,7 +64,6 @@ export default function StftReconstruction() {
           randomPath: slicePath(random, sampleRate),
           exactUrl,
           randomUrl,
-          maxErr,
           duration: samples.length / sampleRate,
         });
       })
@@ -122,15 +115,7 @@ export default function StftReconstruction() {
   const duration = loaded?.duration ?? 0;
 
   return (
-    <Figure
-      caption={
-        mode === "original"
-          ? "The original 24 kHz recording, zoomed into 30 ms of the “i” in “times”."
-          : mode === "exact"
-            ? `Reconstructed from the STFT with both magnitude and phase. It matches the original wave sample for sample (max difference ${loaded ? loaded.maxErr.toExponential(1) : "—"}) and sounds identical.`
-            : "Reconstructed from the exact same spectrogram magnitudes with random phase. The crisp repeating pulses smear out, and the voice collapses into harsh, whispery static."
-      }
-    >
+    <Figure>
       <audio
         ref={audioRef}
         src={audioSrc}
