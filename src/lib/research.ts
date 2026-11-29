@@ -2,9 +2,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import GithubSlugger from "github-slugger";
 import path from "path";
 import { cache } from "react";
+import type { ComponentType } from "react";
 
 /**
- * Research notes live in `src/app/research/<topic>/.../<note>/content.mdx`.
+ * Research notes live in `src/app/research/<topic>/.../<note>.mdx`.
  * Each note exports its metadata from the MDX file itself:
  *
  *   export const metadata = {
@@ -15,11 +16,10 @@ import { cache } from "react";
  *     log: [{ date: "2026-01-27", note: "First notes" }], // optional
  *   };
  *
- * Any folder that contains notes is a topic, served at its own URL and titled from its folder name.
+ * Every folder that contains notes is a topic, served at its own URL and titled from its folder name.
  */
 
 export const RESEARCH_BASE_PATH = "src/app/research";
-const NOTE_FILE = "content.mdx";
 
 export interface ResearchLogEntry {
   date: string;
@@ -63,17 +63,22 @@ export interface ResearchHeading {
   id: string;
 }
 
+interface ResearchNoteModule {
+  default: ComponentType;
+  metadata?: Partial<ResearchNoteMetadata>;
+}
+
 function absolute(...segments: string[]) {
   return path.join(process.cwd(), RESEARCH_BASE_PATH, ...segments);
 }
 
-function isContentDir(dir: string, name: string) {
-  return (
-    !name.startsWith("[") &&
-    !name.startsWith(".") &&
-    !name.startsWith("_") &&
-    statSync(path.join(dir, name)).isDirectory()
-  );
+function noteFilePath(slug: string) {
+  const segments = slug.split("/");
+  return absolute(...segments.slice(0, -1), `${segments.at(-1)}.mdx`);
+}
+
+function isIgnoredEntry(name: string) {
+  return name.startsWith("[") || name.startsWith(".") || name.startsWith("_");
 }
 
 function listNotePaths(segments: string[] = []): string[][] {
@@ -81,12 +86,15 @@ function listNotePaths(segments: string[] = []): string[][] {
   if (!existsSync(dir)) return [];
 
   const results: string[][] = [];
-  if (segments.length > 0 && existsSync(path.join(dir, NOTE_FILE))) {
-    results.push(segments);
-  }
   for (const name of readdirSync(dir)) {
-    if (isContentDir(dir, name)) {
+    if (isIgnoredEntry(name)) continue;
+    const fullPath = path.join(dir, name);
+    const stat = statSync(fullPath);
+
+    if (stat.isDirectory()) {
       results.push(...listNotePaths([...segments, name]));
+    } else if (stat.isFile() && name.endsWith(".mdx")) {
+      results.push([...segments, name.slice(0, -".mdx".length)]);
     }
   }
   return results;
@@ -121,10 +129,17 @@ function toNote(segments: string[], metadata: Partial<ResearchNoteMetadata> | un
   };
 }
 
+export async function importResearchNote(slug: string): Promise<ResearchNoteModule> {
+  if (!existsSync(noteFilePath(slug))) {
+    throw new Error(`Research note not found: ${slug}`);
+  }
+  return (await import(`@/app/research/${slug}.mdx`)) as ResearchNoteModule;
+}
+
 async function loadNote(segments: string[]): Promise<ResearchNote | null> {
   const slug = segments.join("/");
   try {
-    const mod = await import(`@/app/research/${slug}/content.mdx`);
+    const mod = await importResearchNote(slug);
     return toNote(segments, mod.metadata);
   } catch (error) {
     console.error(`Could not load research note ${slug}`, error);
@@ -272,7 +287,7 @@ export async function getNavNode(slug: string): Promise<ResearchNavNode | null> 
 }
 
 export function readNoteSource(slug: string): string {
-  const file = absolute(...slug.split("/"), NOTE_FILE);
+  const file = noteFilePath(slug);
   return existsSync(file) ? readFileSync(file, "utf-8") : "";
 }
 

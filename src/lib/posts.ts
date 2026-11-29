@@ -1,62 +1,107 @@
-import { readdirSync, readFileSync, statSync } from "fs";
-import { Metadata } from "next";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import path from "path";
+import { cache } from "react";
+import type { ComponentType } from "react";
 
-interface Post {
-  metadata: Metadata;
-  content: string | null;
+/**
+ * Blog posts live in `src/app/posts/<slug>.mdx`.
+ * Each post exports its metadata from the MDX file:
+ *
+ *   export const metadata = {
+ *     title: "Why Cities Exist: The Fundamental Trade-off",
+ *     description: "The first post in a series on urban economics",
+ *     published: "2025-11-02",
+ *     tags: ["Economics", "Housing"],
+ *     ogTitle: "Why Cities Exist", // optional, defaults to title
+ *   };
+ */
+
+export const POSTS_BASE_PATH = "src/app/posts";
+
+export interface PostMetadata {
+  title: string;
+  description?: string;
+  published: string;
+  tags?: string[];
+  ogTitle?: string;
 }
 
-export async function GetPosts(withContent: boolean) {
-  const postsPath = path.join(process.cwd(), "src/app/posts");
-  const postDirectories = readdirSync(postsPath).filter(
-    (item) => statSync(path.join(postsPath, item)).isDirectory() && !item.startsWith("[") && !item.startsWith("_")
+export interface Post {
+  slug: string;
+  title: string;
+  description: string | null;
+  published: string;
+  tags: string[];
+  ogTitle: string | null;
+}
+
+interface PostModule {
+  default: ComponentType;
+  metadata?: Partial<PostMetadata>;
+}
+
+function postFilePath(slug: string) {
+  return path.join(process.cwd(), POSTS_BASE_PATH, `${slug}.mdx`);
+}
+
+function optionalString(value: unknown): string | null {
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+function listPostSlugs(): string[] {
+  const dir = path.join(process.cwd(), POSTS_BASE_PATH);
+  if (!existsSync(dir)) return [];
+
+  return readdirSync(dir)
+    .filter((name) => {
+      if (name.startsWith("[") || name.startsWith(".") || name.startsWith("_")) return false;
+      return name.endsWith(".mdx") && statSync(path.join(dir, name)).isFile();
+    })
+    .map((name) => name.slice(0, -".mdx".length));
+}
+
+export async function importPost(slug: string): Promise<PostModule> {
+  if (!existsSync(postFilePath(slug))) {
+    throw new Error(`Post not found: ${slug}`);
+  }
+  return (await import(`@/app/posts/${slug}.mdx`)) as PostModule;
+}
+
+function toPost(slug: string, metadata: Partial<PostMetadata> | undefined): Post {
+  const title = optionalString(metadata?.title);
+  const published = optionalString(metadata?.published);
+  if (!title || !published) {
+    throw new Error(`Post "${slug}" is missing required metadata (title, published)`);
+  }
+
+  return {
+    slug,
+    title,
+    description: optionalString(metadata?.description),
+    published,
+    tags: Array.isArray(metadata?.tags) ? metadata.tags.map(String) : [],
+    ogTitle: optionalString(metadata?.ogTitle),
+  };
+}
+
+/** All posts, newest first by published date. */
+export const getAllPosts = cache(async (): Promise<Post[]> => {
+  const posts = await Promise.all(
+    listPostSlugs().map(async (slug) => {
+      const mod = await importPost(slug);
+      return toPost(slug, mod.metadata);
+    })
   );
 
-  const posts: Post[] = [];
-  for (const postDirectory of postDirectories) {
-    const post = await GetPost(postDirectory, withContent);
+  return posts.toSorted((a, b) => new Date(b.published).getTime() - new Date(a.published).getTime());
+});
 
-    if (!post.metadata.other || !post.metadata.other.published) {
-      throw new Error("Metadata is undefined");
-    }
-
-    posts.push({
-      metadata: {
-        ...post.metadata,
-        published: post.metadata.other.published,
-      },
-      content: post.content,
-    } as Post);
-  }
-
-  posts.sort((a, b) => {
-    if (!a.metadata.other || !b.metadata.other) {
-      throw new Error("Metadata is undefined");
-    }
-
-    return (
-      new Date(String(b.metadata.other.published)).getTime() - new Date(String(a.metadata.other.published)).getTime()
-    );
-  });
-  return posts;
+export async function getPost(slug: string): Promise<Post | null> {
+  const posts = await getAllPosts();
+  return posts.find((p) => p.slug === slug) ?? null;
 }
 
-export async function GetPost(slug: string, withContent: boolean) {
-  const { metadata } = await import(`../app/posts/${slug}/page`);
-
-  const post: Post = {
-    metadata: {
-      ...metadata,
-      published: metadata.other.published,
-    },
-    content: null,
-  };
-
-  if (withContent === true) {
-    const postFile = readFileSync(path.join(process.cwd(), `src/app/posts/${slug}/post.mdx`));
-    post.content = postFile.toString("utf-8");
-  }
-
-  return post;
+export function readPostSource(slug: string): string {
+  const file = postFilePath(slug);
+  return existsSync(file) ? readFileSync(file, "utf-8") : "";
 }

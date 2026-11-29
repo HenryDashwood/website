@@ -4,7 +4,7 @@ import Link from "next/link";
 import Date from "@/components/Date";
 import ListRow from "@/components/ListRow";
 import NavContentWrapper from "@/components/NavContentWrapper";
-import { GetPosts } from "@/lib/posts";
+import { getAllPosts } from "@/lib/posts";
 
 export const revalidate = 3600;
 
@@ -20,26 +20,8 @@ export const metadata: Metadata = {
   },
 };
 
-interface PostRow {
-  slug: string;
-  title: string;
-  published: string;
-  tags: string[];
-}
-
 async function PostList() {
-  const posts: PostRow[] = (await GetPosts(false)).flatMap((post) =>
-    post.metadata.other
-      ? [
-          {
-            slug: String(post.metadata.other.slug),
-            title: String(post.metadata.title),
-            published: String(post.metadata.other.published),
-            tags: Array.isArray(post.metadata.other.tags) ? post.metadata.other.tags.map(String) : [],
-          },
-        ]
-      : []
-  );
+  const posts = await getAllPosts();
   const years = [...new Set(posts.map((p) => p.published.slice(0, 4)))];
 
   return (

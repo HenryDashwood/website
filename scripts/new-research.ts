@@ -15,28 +15,26 @@ if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
   process.exit(1);
 }
 
-const slug = args[0];
+const slug = args[0].replace(/^\/+|\/+$/g, "");
+const leaf = slug.split("/").pop()!;
 const title =
   args[1] ||
-  slug
-    .split("/")
-    .pop()!
+  leaf
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 
 const today = new Date().toISOString().split("T")[0];
-const researchDir = path.join(process.cwd(), "src/app/research", slug);
+const researchRoot = path.join(process.cwd(), "src/app/research");
+const noteFile = path.join(researchRoot, `${slug}.mdx`);
 const mediaDir = path.join(process.cwd(), "public/media/research", slug);
 
-// Check if directory already exists
-if (existsSync(researchDir)) {
-  console.error(`Error: Research page already exists at ${researchDir}`);
+if (existsSync(noteFile)) {
+  console.error(`Error: Research page already exists at ${noteFile}`);
   process.exit(1);
 }
 
-// Create directory (including any nested directories)
-mkdirSync(researchDir, { recursive: true });
+mkdirSync(path.dirname(noteFile), { recursive: true });
 
 // Metadata lives in the MDX file itself. Optional field: log
 // ([{ date: "YYYY-MM-DD", note: "What changed" }]).
@@ -50,12 +48,11 @@ const mdxContent = `export const metadata = {
 
 `;
 
-// Write files
-writeFileSync(path.join(researchDir, "content.mdx"), mdxContent);
+writeFileSync(noteFile, mdxContent);
 
 console.log(`✓ Created research page: ${slug}`);
-console.log(`  - ${researchDir}/content.mdx`);
+console.log(`  - ${noteFile}`);
 console.log("");
-console.log(`Edit content.mdx to add your content.`);
-console.log(`Put note-specific components alongside content.mdx (or in _components/).`);
+console.log(`Edit ${noteFile} to add your content.`);
+console.log(`Put note-specific visualisations in src/figures/${leaf}/ and import via @/figures/${leaf}/<Component>.`);
 console.log(`Put media in ${mediaDir}/ and reference as /media/research/${slug}/<file>.`);

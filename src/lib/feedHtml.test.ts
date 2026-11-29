@@ -8,11 +8,16 @@ const OPTIONS = {
   postUrl: "https://henrydashwood.com/posts/example",
 };
 
-test("strips MDX imports and expressions", async () => {
+test("strips MDX imports, exported metadata, and expressions", async () => {
   const mdx = `
 import Foo from "./Foo";
 
-export const helper = 123;
+export const metadata = {
+  title: "Example Post",
+  description: "A test post",
+  published: "2025-11-02",
+  tags: ["Testing"],
+};
 
 Hello world {1 + 2}.
 `;

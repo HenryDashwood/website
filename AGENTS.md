@@ -23,34 +23,24 @@ This is a Next.js 16 personal website built with the App Router, TypeScript, and
 
 ### Content Management System
 
-Posts are file-based and follow a specific structure:
+Posts are single MDX files in `src/app/posts/<slug>.mdx`, served by `src/app/posts/[slug]/page.tsx`. Metadata is exported directly from the MDX file:
 
-- Each post lives in `src/app/posts/[slug]/`
-- Each post directory contains:
-  - `page.tsx` - exports post metadata (title, description, published date, tags, slug)
-  - `post.mdx` - the actual post content
-
-Post metadata is defined in `page.tsx` using Next.js Metadata API:
-
-```typescript
-export const metadata: Metadata = {
+```js
+export const metadata = {
   title: "Post Title",
   description: "Post description",
-  openGraph: {
-    images: [{ url: `${process.env.WEBSITE_URL}/api/og?title=...` }],
-  },
-  other: {
-    slug: "post-slug",
-    published: "YYYY-MM-DD",
-    tags: ["Tag1", "Tag2"],
-  },
+  published: "YYYY-MM-DD",
+  tags: ["Tag1", "Tag2"],
+  ogTitle: "Optional shorter OG title", // optional, defaults to title
 };
 ```
 
 The `src/lib/posts.ts` module provides:
 
-- `GetPosts(withContent: boolean)` - fetches all posts, sorted by published date (newest first)
-- `GetPost(slug: string, withContent: boolean)` - fetches a single post by slug
+- `getAllPosts()` - fetches all posts, sorted by published date (newest first)
+- `getPost(slug)` - fetches a single post by slug
+- `importPost(slug)` - dynamically imports the MDX module for rendering
+- `readPostSource(slug)` - reads the raw MDX source (used by `/feed.xml`)
 
 ### MDX Configuration
 
@@ -81,17 +71,17 @@ The typography plugin from `@tailwindcss/typography` is enabled for prose stylin
 
 ### Component Architecture
 
-Shared reusable components live in `src/components/`:
+Shared site UI components live in `src/components/` (flat files for single-file components; folders only for multi-file groups like `Nav/` and `LocalImage/`):
 
-- `PostPage` - Wrapper component that dynamically imports and renders MDX content for a post
-- `NavContentWrapper` - Layout wrapper for navigation and content
-- `Content` - Content container component
-- `Date` - Formats and displays dates consistently
-- `Nav` - Navigation component
-- `LocalImage` - Image wrapper components (`LocalImage`, `LocalImageGrid`, `LocalImageSideBySide`)
+- `PostPage.tsx` - Wrapper component that dynamically imports and renders MDX content for a post
+- `NavContentWrapper.tsx` - Layout wrapper for navigation and content
+- `Content.tsx` - Content container component
+- `Date.tsx` - Formats and displays dates consistently
+- `Nav/` - Navigation component
+- `LocalImage/` - Image wrapper components (`LocalImage`, `LocalImageGrid`, `LocalImageSideBySide`)
 - `viz.tsx` - Shared interactive chart/diagram primitives (`Axes`, `Chart`, `Figure`, `Slider`, etc.)
 
-Components specific to a single post or research note are colocated inside that post's or note's folder (as sibling files or in a `_components/` subfolder). Promote a component to `src/components/` only when a second post or note uses it.
+Interactive figures and visualisations specific to a post or research note live in `src/figures/<slug>/` (imported via `@/figures/<slug>/<Component>`), keeping `src/app/posts/` and `src/app/research/` purely MDX files. Promote a component to `src/components/` only when a second post or note uses it.
 
 ### Media
 
@@ -124,16 +114,14 @@ TypeScript is configured with `@/*` alias pointing to `src/*` directory.
 
 To create a new post:
 
-1. Create directory: `src/app/posts/[slug]/`
-2. Create `page.tsx` with metadata export
-3. Create `post.mdx` with content
-4. Ensure `metadata.other` includes: `slug`, `published` (YYYY-MM-DD format), and `tags` array
+- Run `bun run new:post <slug> [title]`, or create `src/app/posts/<slug>.mdx` directly with `export const metadata = { title, description, published, tags }`
+- Put post-specific interactive visualisations in `src/figures/<slug>/` and import them via `@/figures/<slug>/<Component>`
 
-Posts automatically appear in the posts list and RSS feed once created.
+Posts automatically appear in the posts list, sitemap, and RSS feed once created.
 
 ## Working with Research notes
 
-Research notes are evolving notes, distinct from blog posts. They live in `src/app/research/<topic>/.../<note>/content.mdx`, one file per note, served by `src/app/research/[...slug]/page.tsx`. Metadata is exported from the MDX file itself:
+Research notes are evolving notes, distinct from blog posts. They live as single files in `src/app/research/<topic>/.../<note>.mdx`, served by `src/app/research/[...slug]/page.tsx`. Metadata is exported from the MDX file itself:
 
 ```js
 export const metadata = {
@@ -145,8 +133,8 @@ export const metadata = {
 };
 ```
 
-- `bun run new:research <path> [title]` scaffolds a note.
-- Put note-specific components in the note's folder (alongside `content.mdx` or in `_components/`).
+- `bun run new:research <path> [title]` scaffolds a note as a single `.mdx` file.
+- Put note-specific interactive visualisations in `src/figures/<note>/` and import them via `@/figures/<note>/<Component>`.
 - Put note media (images, audio, etc.) in `public/media/research/<path>/`.
 - Every folder that contains notes gets a topic page at its URL, titled from the folder name, showing its whole subtree as an outline.
 - `src/app/research/layout.tsx` renders the site nav, the collapsible research tree (`src/components/ResearchTree`, built from `getResearchNav()`), and the content. Research pages render content only, not `NavContentWrapper`.

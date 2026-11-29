@@ -1,7 +1,7 @@
 import RSS from "rss";
 
 import { MdxToFeedHtml } from "@/lib/feedHtml";
-import { GetPosts } from "@/lib/posts";
+import { getAllPosts, readPostSource } from "@/lib/posts";
 
 const siteUrl = (process.env.WEBSITE_URL || "").replace(/\/$/, "");
 
@@ -17,29 +17,27 @@ const feedOptions = {
 };
 
 export async function GET() {
-  const posts = await GetPosts(true);
-  const latestPublished = posts[0]?.metadata.other?.published;
+  const posts = await getAllPosts();
+  const latestPublished = posts[0]?.published;
 
   const feed = new RSS({
     ...feedOptions,
-    ...(latestPublished ? { pubDate: String(latestPublished) } : {}),
+    ...(latestPublished ? { pubDate: latestPublished } : {}),
   });
 
   for (const post of posts) {
-    if (!post.metadata.other) continue;
-
-    const postUrl = `${siteUrl}/posts/${post.metadata.other.slug}`;
-    const htmlContent = post.content ? await MdxToFeedHtml(post.content, { siteUrl, postUrl }) : "";
-    const summary = typeof post.metadata.description === "string" ? post.metadata.description.trim() : "";
-    const categories = Array.isArray(post.metadata.other.tags) ? post.metadata.other.tags.map(String) : undefined;
+    const postUrl = `${siteUrl}/posts/${post.slug}`;
+    const source = readPostSource(post.slug);
+    const htmlContent = source ? await MdxToFeedHtml(source, { siteUrl, postUrl }) : "";
+    const summary = post.description?.trim() ?? "";
 
     feed.item({
-      title: String(post.metadata.title),
+      title: post.title,
       description: summary || htmlContent,
       url: postUrl,
-      date: String(post.metadata.other.published),
+      date: post.published,
       author: "Henry Dashwood",
-      categories,
+      categories: post.tags.length > 0 ? post.tags : undefined,
       custom_elements: [{ "content:encoded": { _cdata: htmlContent } }],
     });
   }

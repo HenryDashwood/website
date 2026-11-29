@@ -23,56 +23,32 @@ const title =
     .join(" ");
 
 const today = new Date().toISOString().split("T")[0];
-const postDir = path.join(process.cwd(), "src/app/posts", slug);
+const postsDir = path.join(process.cwd(), "src/app/posts");
+const postFile = path.join(postsDir, `${slug}.mdx`);
 const mediaDir = path.join(process.cwd(), "public/media/posts", slug);
 
-// Check if directory already exists
-if (existsSync(postDir)) {
-  console.error(`Error: Post already exists at ${postDir}`);
+if (existsSync(postFile)) {
+  console.error(`Error: Post already exists at ${postFile}`);
   process.exit(1);
 }
 
-// Create post directory
-mkdirSync(postDir, { recursive: true });
+mkdirSync(postsDir, { recursive: true });
 
-// Generate page.tsx content
-const encodedTitle = encodeURIComponent(title);
-const pageContent = `import PostPage from "@/components/PostPage";
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "${title}",
+// Metadata lives in the MDX file itself. Optional field: ogTitle (defaults to title).
+const mdxContent = `export const metadata = {
+  title: ${JSON.stringify(title)},
   description: "",
-  openGraph: {
-    images: [
-      {
-        url: \`\${process.env.WEBSITE_URL}/api/og?title=${encodedTitle}\`,
-      },
-    ],
-  },
-  other: {
-    slug: "${slug}",
-    published: "${today}",
-    tags: [],
-  },
+  published: "${today}",
+  tags: [],
 };
 
-export default function Post() {
-  return <PostPage metadata={metadata} />;
-}
 `;
 
-// Generate post.mdx content
-const mdxContent = "";
-
-// Write files
-writeFileSync(path.join(postDir, "page.tsx"), pageContent);
-writeFileSync(path.join(postDir, "post.mdx"), mdxContent);
+writeFileSync(postFile, mdxContent);
 
 console.log(`✓ Created post: ${slug}`);
-console.log(`  - ${postDir}/page.tsx`);
-console.log(`  - ${postDir}/post.mdx`);
+console.log(`  - ${postFile}`);
 console.log("");
-console.log(`Edit the files to add your content and update the metadata.`);
-console.log(`Put post-specific components alongside post.mdx (or in _components/).`);
+console.log(`Edit ${slug}.mdx to add your content and update the metadata.`);
+console.log(`Put post-specific visualisations in src/figures/${slug}/ and import via @/figures/${slug}/<Component>.`);
 console.log(`Put media in ${mediaDir}/ and reference as /media/posts/${slug}/<file>.`);
