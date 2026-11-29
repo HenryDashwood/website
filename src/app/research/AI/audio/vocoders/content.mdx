@@ -1,7 +1,5 @@
-import GriffinLimDemo from "./_components/GriffinLimDemo";
-import GriffinLimLoop from "./_components/GriffinLimLoop";
+import GriffinLimSteps from "./_components/GriffinLimSteps";
 import HarmonicPhase from "./_components/HarmonicPhase";
-import MeasureCorrect from "./_components/MeasureCorrect";
 import OverlapCancel from "./_components/OverlapCancel";
 import OverlapVote from "./_components/OverlapVote";
 import PhaseVisual from "./_components/PhaseVisual";
@@ -64,24 +62,20 @@ Now because the candidate waveform is the result of a weighted average of each s
 
 We then perform a new STFT of the candidate waveform. This gives us, for every window and frequency, a phase and a magnitude. The phases are now consistent because they were derived from our real candidate waveform; we haven't guessed this time. We correct their magnitudes by swapping in the magnitudes from the original spectrogram for each window and frequency.
 
-The component below shows this for one moment of the recording: its spectrum on top, and four of its harmonics as arrows (length is magnitude, angle is phase), with a dashed circle at the target length.
-
-<MeasureCorrect />
-
 We then run the inverse STFT again with these new phases, and repeat.
 
 Each iSTFT + STFT step makes the phases consistent. Each magnitude swap makes the loudness correct. Over alternating steps they approach a waveform that resembles the original.
 
-One way to picture this is to treat every possible set of STFT values as a point. The curve below is every set with exactly our spectrogram's magnitudes, and the straight line is every set that comes from a real waveform. Each half-step jumps to the nearest point on the other one, zigzagging towards where they cross.
+One way to picture this is to treat every possible set of STFT values as a point. The curve in the bottom left of the component below is every set with exactly our spectrogram's magnitudes, and the straight line is every set that comes from a real waveform. Each half-step jumps to the nearest point on the other one, zigzagging towards where they cross.
 
-<GriffinLimLoop />
+The rest of the component follows one moment of the recording through the same steps: its spectrum on top, and four of its harmonics as arrows (length is magnitude, angle is phase), with a dashed circle at the target length.
+
+<GriffinLimSteps />
 
 The result of this is something that still falls short of the original but is certainly better than random phases.
 
-Text-to-speech models usually output a [mel spectrogram](/research/AI/audio/representing-audio-data) rather than the full linear one, so the demo below also shows Griffin-Lim using that, after first stretching its 80 bands back out to 513 bins.
+Text-to-speech models usually output a [mel spectrogram](/research/AI/audio/representing-audio-data) rather than the full linear one, so the component above can also switch Griffin-Lim to working from that, after first stretching its 80 bands back out to 513 bins.
 
 Sadly, the reduction in the number of bands costs us at reconstruction time and the mel version is recovered less well.
-
-<GriffinLimDemo />
 
 Griffin-Lim is a relatively simple algorithm to implement and sets a baseline that all more modern vocoders should be able to beat.

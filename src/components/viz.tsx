@@ -81,6 +81,8 @@ export function Slider({
   step,
   format,
   tone = "ink",
+  ticks = false,
+  majorTicksEvery,
   onChange,
 }: {
   label: ReactNode;
@@ -90,23 +92,44 @@ export function Slider({
   step: number;
   format: (value: number) => string;
   tone?: Tone;
+  /** Marks every step under the track, for sliders with a handful of discrete positions */
+  ticks?: boolean;
+  /** Draws every nth tick taller, e.g. to mark groups of steps */
+  majorTicksEvery?: number;
   onChange: (value: number) => void;
 }) {
+  const count = Math.round((max - min) / step);
   return (
     <label className="flex min-w-0 flex-col" style={{ "--thumb": `var(--color-chart-${tone})` } as CSSProperties}>
       <span className="flex justify-between gap-2">
         <span>{label}</span>
         <span className={`tabular-nums ${toneText[tone]}`}>{format(value)}</span>
       </span>
-      <input
-        type="range"
-        className="viz-range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-      />
+      <span className="relative block">
+        {ticks && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2">
+            {Array.from({ length: count + 1 }, (_, i) => (
+              <span
+                key={i}
+                className={`absolute w-px -translate-x-1/2 -translate-y-1/2 bg-chart-hairline ${
+                  majorTicksEvery && i % majorTicksEvery !== 0 ? "h-1" : "h-2.5"
+                }`}
+                // The thumb is 12px wide, so its centre runs from 6px to (width - 6px)
+                style={{ left: `calc(6px + (100% - 12px) * ${i / count})` }}
+              />
+            ))}
+          </span>
+        )}
+        <input
+          type="range"
+          className="viz-range relative"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+        />
+      </span>
     </label>
   );
 }
@@ -124,10 +147,12 @@ export function Controls({ children, className = "" }: { children: ReactNode; cl
 // Underlined text button for presets and view toggles; the active one gets the site's amber underline
 export function TextButton({
   active = false,
+  disabled = false,
   onClick,
   children,
 }: {
   active?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -135,8 +160,9 @@ export function TextButton({
     <button
       type="button"
       aria-pressed={active}
+      disabled={disabled}
       onClick={onClick}
-      className={`min-h-7 cursor-pointer font-mallory-book text-[13px] underline-offset-4 hover:text-chart-ink hover:underline ${
+      className={`min-h-7 cursor-pointer font-mallory-book text-[13px] underline-offset-4 hover:text-chart-ink hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-35 disabled:hover:text-chart-muted ${
         active ? "text-chart-ink underline decoration-nav-background decoration-2" : "text-chart-muted"
       }`}
     >
