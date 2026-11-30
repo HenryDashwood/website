@@ -4,6 +4,8 @@ import path from "path";
 import { cache } from "react";
 import type { ComponentType } from "react";
 
+import { sortResearchItems } from "@/config/researchOrder";
+
 /**
  * Research notes live in `src/app/research/<topic>/.../<note>.mdx`.
  * Each note exports its metadata from the MDX file itself:
@@ -162,6 +164,13 @@ function byTitle<T extends { title: string }>(a: T, b: T) {
   return a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
 }
 
+function sortByParent<T extends { path: string[]; title: string }>(parentSlug: string, items: readonly T[]): T[] {
+  return sortResearchItems(
+    parentSlug,
+    items.map((item) => ({ item, name: item.path.at(-1) ?? item.title, title: item.title }))
+  ).map(({ item }) => item);
+}
+
 async function buildTopic(segments: string[], notes: ResearchNote[]): Promise<ResearchTopic | null> {
   const depth = segments.length;
   const inside = notes.filter((n) => n.path.length > depth && segments.every((s, i) => n.path[i] === s));
@@ -180,12 +189,13 @@ async function buildTopic(segments: string[], notes: ResearchNote[]): Promise<Re
     )
   ).filter((t): t is ResearchTopic => t !== null);
 
+  const slug = segments.join("/");
   return {
-    slug: segments.join("/"),
+    slug,
     path: segments,
     title: depth > 0 ? humaniseSegment(segments.at(-1)!) : "Research",
-    notes: direct.toSorted(byTitle),
-    topics: topics.toSorted(byTitle),
+    notes: sortByParent(slug, direct),
+    topics: sortByParent(slug, topics),
     noteCount: inside.length,
   };
 }
@@ -225,7 +235,10 @@ export async function getAllTopics(): Promise<ResearchTopic[]> {
 export async function getChildNotes(slug: string): Promise<ResearchNote[]> {
   const notes = await getAllNotes();
   const depth = slug.split("/").length;
-  return notes.filter((n) => n.path.length === depth + 1 && n.slug.startsWith(`${slug}/`)).toSorted(byTitle);
+  return sortByParent(
+    slug,
+    notes.filter((n) => n.path.length === depth + 1 && n.slug.startsWith(`${slug}/`))
+  );
 }
 
 export interface ResearchNavNode {
@@ -243,27 +256,23 @@ function buildNav(prefix: string[], notes: ResearchNote[], bySlug: Map<string, R
   const under = notes.filter((n) => n.path.length > depth && prefix.every((s, i) => n.path[i] === s));
   const names = [...new Set(under.map((n) => n.path[depth]))];
 
-  const nodes = names.map((name): ResearchNavNode => {
+  const entries = names.map((name) => {
     const nodePath = [...prefix, name];
     const slug = nodePath.join("/");
     const note = bySlug.get(slug);
     const children = buildNav(nodePath, under, bySlug);
     const below = under.filter((n) => n.path.length > nodePath.length && n.slug.startsWith(`${slug}/`));
-    return {
+    const node: ResearchNavNode = {
       slug,
       title: note?.title ?? humaniseSegment(name),
       kind: note ? "note" : "folder",
       count: below.length,
       children,
     };
+    return { name, title: node.title, kind: node.kind, node };
   });
 
-  // Folders first, then notes, each alphabetically
-  return nodes.toSorted(
-    (a, b) =>
-      Number(a.kind === "note") - Number(b.kind === "note") ||
-      a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
-  );
+  return sortResearchItems(prefix.join("/"), entries).map(({ node }) => node);
 }
 
 /** The whole research hierarchy, for the tree navigation and outlines. */

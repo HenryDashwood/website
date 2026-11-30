@@ -1,0 +1,67 @@
+export const metadata = {
+  title: "RoPE and length extrapolation",
+  description: "Rotary position embeddings, why they fail past training length, and scaling fixes (PI, NTK, YaRN).",
+  created: "2026-01-26",
+  tags: ["AI"],
+};
+
+Part of [Positional encoding](/research/AI/positional-encoding/overview).
+
+## Rotary Position Embeddings (RoPE)
+
+- Applies a rotating transform to queries and keys that encodes positions implicitly.
+- Dot products are invariant to shared rotations: if query and key vectors are both rotated by their respective positions, the attention score depends only on relative position.
+- Each pair of embedding dimensions is treated as a complex number and rotated by an angle proportional to position.
+  - For a token at position $m$ and a feature dimension pair, the rotation is defined as: $f(x, m) = x \cdot e^{im\theta}$.
+  - In matrix form for pairs of dimensions:
+    $$\begin{pmatrix} q'_0 \\ q'_1 \end{pmatrix} = \begin{pmatrix} \cos m\theta & -\sin m\theta \\ \sin m\theta & \cos m\theta \end{pmatrix} \begin{pmatrix} q_0 \\ q_1 \end{pmatrix}$$
+  - The attention score (dot product) for a 2D pair between a Query at position $m$ and a Key at position $n$ becomes:
+    $$\langle f(q, m), f(k, n) \rangle = (q_0 k_0 + q_1 k_1)\cos((m-n)\theta) + (q_0 k_1 - q_1 k_0)\sin((m-n)\theta) = \operatorname{Re}\!\left[q k^* e^{i(m-n)\theta}\right]$$
+    (summed over all $d/2$ dimension pairs, each with its own frequency $\theta_i$).
+  - The result depends only on the relative distance $(m-n)$, not on the absolute values of $m$ or $n$. This property, known as translation invariance, theoretically allows the model to handle sequences of arbitrary length, as the interaction mechanism is identical regardless of where in the sequence the tokens appear.
+- Different dimension pairs rotate at different frequencies, creating a rich positional signal across local and global scales.
+- Better generalisation to longer sequences than naive sinusoids, and adopted more widely than ALiBi.
+- Extensions:
+  - [XPos](https://arxiv.org/pdf/2212.10554) (2022/2023) extends RoPE by adding an exponential decay factor ($\zeta^{m-n}$) to dampen distant tokens and stabilise length extrapolation.
+
+## The extrapolation cliff
+
+Even with RoPE, models trained on 4K contexts failed beyond that length, as rotation angles extrapolated to untested regimes caused attention score instability. While RoPE is relative, models still failed when $m-n$ exceeded the maximum distance seen during training:
+
+- The rotation frequencies $\theta_i = b^{-2i/d}$ decay exponentially across the dimension index $i$.
+- High-frequency dimensions complete many full $2\pi$ cycles within the original training length, so the model has already seen every angle in $[0, 2\pi)$ for those pairs.
+- Low-frequency dimensions, however, rotate so slowly that during training they only sweep a small arc of the circle. When $m-n$ exceeds the training length, these low-frequency dimensions enter unseen rotation angles ("phases") for the first time.
+- This out-of-distribution phase shift led to high attention uncertainty and "garbage" outputs — known as the extrapolation cliff.
+
+Related analyses: [Effective Long-Context Scaling of Foundation Models](https://arxiv.org/pdf/2309.16039) (Xiong et al., 2023, introducing Adjusted Base Frequency) and [Understanding the RoPE Extensions of Long-Context LLMs: An Attention Perspective](https://arxiv.org/pdf/2406.13282v1) (Zhong et al., 2024).
+
+## Scaling RoPE to longer contexts
+
+### Position Interpolation
+
+- 2023 — [Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/pdf/2306.15595)
+- Rescales position indices to fit within the original training range: $m' = m / s$, where $s$ is the scale factor.
+- For example, extending a 4K-context model to 32K divides all positions by 8, mapping the new 32K range into the original 0–4K range.
+- Chen et al. showed you can take LLaMA (trained on 2K context with RoPE) and interpolate the RoPE angles up to 32K, then fine-tune on extended-context data — requiring only about 1,000 steps.
+- Effectively "stretches" the learned positional representation to cover a longer sequence. Empirically, this works surprisingly well, with any drop in perplexity largely recovered through brief additional training on long sequences.
+- Shows how much of the _mechanics_ for long context can be achieved by adjusting positional encodings and continuing training, without redesigning the architecture.
+- Drawback: reduces the "resolution" of attention. By squeezing positions together, adjacent tokens become harder to distinguish, degrading performance on tasks requiring high local precision.
+
+### Neural Tangent Kernel (NTK)-aware scaling
+
+- [NTK-Aware Scaled RoPE](https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have)
+- Uniform interpolation damages high-frequency positional signals — not all dimensions should be interpolated equally:
+  - **High-frequency dimensions (local context)**: encode information like "token A is next to token B." Interpolating (stretching) these destroys local syntax; they should be extrapolated (kept as is).
+  - **Low-frequency dimensions (global context)**: encode long-range distance. These are the ones that hit the unseen-angle limit and need to be interpolated (stretched) to fit the new length.
+- Applies a non-linear transform to the RoPE base $b$, effectively "slowing down" the rotation of low-frequency components while keeping high-frequency components fast to preserve local resolution.
+
+### YaRN (Yet another RoPE extensioN)
+
+- 2023 — [YaRN: Efficient Context Window Extension of Large Language Models](https://arxiv.org/pdf/2309.00071)
+- Refined NTK-aware scaling by also addressing the **entropy problem**:
+  - As sequence length $N$ grows, the attention distribution (softmax) naturally flattens because probability mass is spread over more tokens, making the model "unsure" (high entropy).
+- Introduces a temperature scaling factor $t$ (where $t < 1$):
+  $$\text{Attention} = \text{softmax}\left(\frac{QK^T}{\sqrt{d} \cdot t}\right)$$
+  By dividing by a smaller number (effectively multiplying the logits), YaRN "sharpens" the distribution, counteracting the entropy increase caused by the longer sequence.
+- Combined with an "NTK-by-parts" interpolation strategy, YaRN extended Llama 2 to a 128K context with just 0.1% of pre-training data.
+- Dynamic variants adjust scaling based on current sequence length, enabling zero-shot context extension without fine-tuning.

@@ -5,7 +5,11 @@ export const metadata = {
   tags: ["AI"],
 };
 
+A key precursor was [Self-attention Does Not Need $O(n^2)$ Memory](https://arxiv.org/pdf/2112.05682) (Rabe & Staats, 2021), which showed exact attention can be computed in $O(1)$ / $O(\sqrt{n})$ memory via chunking and online softmax.
+
 [Flash Attention](https://arxiv.org/pdf/2205.14135) (2022)
+
+- The bottleneck in attention is not the arithmetic of $QK^T$ — it is reading and writing the $N \times N$ matrix to HBM.
 
 - Optimised kernel for computing attention on a GPU. Specifically, the NVIDIA A100.
 - Standard attention implementations write the full n×n attention matrix to GPU high-bandwidth memory (HBM), read it back for softmax, write again, then read for the final multiplication.

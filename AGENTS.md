@@ -139,3 +139,4 @@ export const metadata = {
 - Every folder that contains notes gets a topic page at its URL, titled from the folder name, showing its whole subtree as an outline.
 - `src/app/research/layout.tsx` renders the site nav, the collapsible research tree (`src/components/ResearchTree`, built from `getResearchNav()`), and the content. Research pages render content only, not `NavContentWrapper`.
 - `src/lib/research.ts` builds the notes, topic tree, backlinks (from `/research/...` links in MDX) and headings.
+- `src/config/researchOrder.ts` defines the custom display order of research folders and notes (interleaving folders and notes where helpful; unlisted entries fall back to folders-first alphabetical order).
