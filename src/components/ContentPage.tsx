@@ -1,9 +1,18 @@
 import Link from "next/link";
 
 import Date from "@/components/Date";
-import ResearchBreadcrumbs from "@/components/ResearchBreadcrumbs";
 import ResearchNoteList from "@/components/ResearchNoteList";
-import { ContentHeading, ContentItem, getBacklinks, getChildItems, getHeadings, importContent } from "@/lib/content";
+import { RESEARCH_SEQUENCES } from "@/config/researchOrder";
+import {
+  ContentHeading,
+  ContentItem,
+  getBacklinks,
+  getChildItems,
+  getHeadings,
+  getNavNode,
+  importContent,
+  ResearchNavNode,
+} from "@/lib/content";
 
 function RailSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -33,24 +42,61 @@ function OnThisPage({ headings }: { headings: ContentHeading[] }) {
   );
 }
 
+/** The notes of a folder that is read in order, numbered, with the current one marked. */
+function Sequence({ folder, current }: { folder: ResearchNavNode; current: string }) {
+  const notes = folder.children.filter((node) => node.kind === "note");
+  return (
+    <nav aria-label={`${folder.title} in order`} className="mt-14 border-t-2 border-foreground pt-4 font-mallory-book">
+      <h2 className="mt-0! mb-2!">
+        <Link href={folder.href} className="text-foreground!">
+          {folder.title}
+        </Link>
+      </h2>
+      <ol className="m-0! list-none! pl-0!">
+        {notes.map((note, i) => {
+          const isCurrent = note.href === current;
+          return (
+            <li key={note.slug} className="border-b border-foreground/12 last:border-b-0">
+              <Link
+                href={note.href}
+                aria-current={isCurrent ? "page" : undefined}
+                className={`flex items-center gap-3.5 py-2.5 text-foreground! ${isCurrent ? "font-bold" : ""}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`flex size-[22px] shrink-0 items-center justify-center rounded-full border border-foreground/35 text-xs font-normal ${
+                    isCurrent ? "bg-nav-background" : ""
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                {note.title}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 export default async function ContentPage({ item }: { item: ContentItem }) {
-  const [{ default: Markdown }, backlinks, children] = await Promise.all([
+  const parentSlug = item.path.slice(0, -1).join("/");
+  const [{ default: Markdown }, backlinks, children, sequence] = await Promise.all([
     importContent(item.slug),
     getBacklinks(item.href),
     item.inResearchTree ? getChildItems(item.slug) : Promise.resolve([]),
+    RESEARCH_SEQUENCES.has(parentSlug) ? getNavNode(parentSlug) : Promise.resolve(null),
   ]);
   const headings = getHeadings(item.slug);
-  const showMetaRow = item.inResearchTree || item.published !== null;
 
   return (
     <div className="2xl:grid 2xl:max-w-none! 2xl:grid-cols-[minmax(0,800px)_200px] 2xl:justify-center 2xl:gap-10">
       <article className="min-w-0">
         <h1>{item.title}</h1>
-        {showMetaRow && (
-          <div className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-mallory-book text-sm text-text-muted">
-            {item.inResearchTree && <ResearchBreadcrumbs path={item.path.slice(0, -1)} />}
-            {item.inResearchTree && item.published && <span aria-hidden="true">·</span>}
-            {item.published && <Date dateString={item.published} />}
+        {item.published && (
+          <div className="mb-6 font-mallory-book text-sm text-text-muted">
+            <Date dateString={item.published} />
           </div>
         )}
 
@@ -62,6 +108,8 @@ export default async function ContentPage({ item }: { item: ContentItem }) {
             <ResearchNoteList notes={children} />
           </section>
         )}
+
+        {sequence && <Sequence folder={sequence} current={item.href} />}
 
         {(backlinks.length > 0 || item.log.length > 0) && (
           <div className="mt-12 grid gap-6 border-t-2 border-nav-background pt-6 sm:grid-cols-2">

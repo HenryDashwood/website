@@ -1,5 +1,5 @@
 /**
- * Custom content-based ordering for the research sidebar tree and topic outlines.
+ * Custom content-based ordering for the research menus, topic outlines and the home page contents.
  *
  * Keyed by folder slug ("" for the top level). Each array lists direct children —
  * folder names or note filenames without `.mdx` — in the order they should appear.
@@ -77,6 +77,19 @@ export const RESEARCH_ORDER: Record<string, readonly string[]> = {
     "microeconomics-for-managers-chapter-2",
   ],
 };
+
+/**
+ * Folders whose notes are meant to be read in order (their order comes from `RESEARCH_ORDER`).
+ * A note in one of these folders ends with a numbered list of the folder's notes, and the
+ * folder's menu in the running head numbers them. Notes in any other folder get neither.
+ */
+export const RESEARCH_SEQUENCES: ReadonlySet<string> = new Set([
+  "AI/tokenisation",
+  "AI/positional-encoding",
+  "AI/attention",
+  "AI/long-context",
+  "machine-learning/decision-optimisation",
+]);
 
 export interface OrderableResearchItem {
   name: string;

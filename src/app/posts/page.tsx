@@ -25,9 +25,6 @@ async function PostList() {
   return (
     <>
       <h1>Blog Posts</h1>
-      <p className="mb-8 text-text-muted">
-        Finished pieces, published once. Ongoing notes and topic folders are in the sidebar.
-      </p>
 
       {years.map((year) => (
         <section key={year} className="mb-8 max-w-3xl">

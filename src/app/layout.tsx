@@ -5,7 +5,7 @@ import { JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 
 import Content from "@/components/Content";
-import Nav from "@/components/Nav";
+import RunningHead from "@/components/RunningHead";
 
 import "./globals.css";
 
@@ -75,10 +75,8 @@ export default function RootLayout({
       className={`${sourceSerif.variable} ${arizonaFlare.variable} ${malloryBook.variable} ${jetbrainsMono.variable}`}
     >
       <body suppressHydrationWarning>
-        <div className="flex min-h-screen flex-col sm:h-full sm:flex-row">
-          <Nav />
-          <Content>{children}</Content>
-        </div>
+        <RunningHead />
+        <Content>{children}</Content>
         <Analytics />
       </body>
     </html>
