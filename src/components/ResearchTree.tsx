@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import type { ResearchNavNode } from "@/lib/research";
+import type { ResearchNavNode } from "@/lib/content";
 
 const INDENT = 14;
 
@@ -97,7 +97,7 @@ function TreeNodes({ nodes, depth, current, isOpen, toggle, onNavigate }: TreePr
                   </button>
                 )}
                 <Link
-                  href={`/research/${node.slug}`}
+                  href={node.href}
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={`flex-1 rounded-md py-1.5 pr-2 leading-snug ${

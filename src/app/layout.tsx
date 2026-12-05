@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 
+import Content from "@/components/Content";
+import Nav from "@/components/Nav";
+
 import "./globals.css";
 
 const sourceSerif = Source_Serif_4({
@@ -72,7 +75,10 @@ export default function RootLayout({
       className={`${sourceSerif.variable} ${arizonaFlare.variable} ${malloryBook.variable} ${jetbrainsMono.variable}`}
     >
       <body suppressHydrationWarning>
-        {children}
+        <div className="flex min-h-screen flex-col sm:h-full sm:flex-row">
+          <Nav />
+          <Content>{children}</Content>
+        </div>
         <Analytics />
       </body>
     </html>

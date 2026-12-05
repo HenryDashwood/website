@@ -1,4 +1,4 @@
-import { getResearchNav } from "@/lib/research";
+import { getResearchNav } from "@/lib/content";
 
 import NavClient from "./NavClient";
 

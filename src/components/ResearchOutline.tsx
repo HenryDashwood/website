@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import type { ResearchNavNode } from "@/lib/research";
+import type { ResearchNavNode } from "@/lib/content";
 
 function NoteRow({ node }: { node: ResearchNavNode }) {
   return (
     <div className="py-1">
-      <Link href={`/research/${node.slug}`}>{node.title}</Link>
+      <Link href={node.href}>{node.title}</Link>
     </div>
   );
 }

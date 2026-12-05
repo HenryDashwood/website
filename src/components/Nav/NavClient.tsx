@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import ResearchTreePanel from "@/components/ResearchTree";
-import type { ResearchNavNode } from "@/lib/research";
+import type { ResearchNavNode } from "@/lib/content";
 
 const navLinks = [
   {
@@ -172,13 +172,7 @@ function NavClient({ research }: { research: ResearchNavNode[] }) {
 
         {/* Research: the whole hierarchy, drillable in place */}
         <div className="my-5 border-t border-black/10" />
-        <Link
-          href="/research"
-          onClick={() => setIsOpen(false)}
-          className={`mb-2 block py-1.5 ${isActive("/research") ? "font-bold underline" : "hover:underline"}`}
-        >
-          Research
-        </Link>
+        <div className="mb-2 text-xs font-semibold tracking-wider text-black/60 uppercase">Research</div>
         <ResearchTreePanel tree={research} onNavigate={() => setIsOpen(false)} />
       </nav>
     </>

@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import PostPage from "@/components/PostPage";
-import { getAllPosts, getPost } from "@/lib/posts";
+import ContentPage from "@/components/ContentPage";
+import { getStandalonePost, getStandalonePosts } from "@/lib/content";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -12,13 +12,13 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const posts = await getAllPosts();
+  const posts = await getStandalonePosts();
   return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPost(decodeURIComponent(slug));
+  const post = await getStandalonePost(decodeURIComponent(slug));
   if (!post) return { title: "Not Found" };
 
   return {
@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  const post = await getPost(decodeURIComponent(slug));
+  const post = await getStandalonePost(decodeURIComponent(slug));
   if (!post) notFound();
 
-  return <PostPage post={post} />;
+  return <ContentPage item={post} />;
 }

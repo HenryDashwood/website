@@ -1,16 +1,16 @@
 import Link from "next/link";
 
-import { humaniseSegment, ResearchNote } from "@/lib/research";
+import { ContentItem, humaniseSegment } from "@/lib/content";
 
-/** "AI / Questions" for a note's parent folders */
-export function TopicPath({ note }: { note: ResearchNote }) {
+/** "AI / Questions" for an item's parent folders */
+export function TopicPath({ note }: { note: ContentItem }) {
   const parents = note.path.slice(0, -1);
   if (parents.length === 0) return null;
   return <span>{parents.map(humaniseSegment).join(" / ")}</span>;
 }
 
 interface ResearchNoteListProps {
-  notes: ResearchNote[];
+  notes: ContentItem[];
   /** Show which topic each note belongs to (for lists that mix topics) */
   showTopic?: boolean;
 }
@@ -23,7 +23,7 @@ export default function ResearchNoteList({ notes, showTopic = false }: ResearchN
         const summary = note.log[0]?.note ?? note.description;
         return (
           <li key={note.slug} className="py-3">
-            <Link href={`/research/${note.slug}`} className="text-lg">
+            <Link href={note.href} className="text-lg">
               {note.title}
             </Link>
             {(showTopic || summary) && (

@@ -22,7 +22,7 @@ export const RESEARCH_ORDER: Record<string, readonly string[]> = {
   ],
   "AI/tokenisation": ["overview", "byte-pair-encoding", "sentencepiece"],
   "AI/positional-encoding": ["overview", "rope-and-extrapolation"],
-  "AI/attention": ["self-attention", "causal-attention", "flash-attention"],
+  "AI/attention": ["attention-intuition", "self-attention", "causal-attention", "flash-attention"],
   "AI/long-context": ["longer-contexts", "training-and-evaluation"],
   "AI/systems": ["cuda-kernels", "kv-cache", "sequence-parallelism"],
   "AI/papers": ["longformer", "big-bird", "reformer", "linformer", "performer"],
@@ -50,9 +50,32 @@ export const RESEARCH_ORDER: Record<string, readonly string[]> = {
     "logistic-regression",
     "bayesian-data-analysis",
   ],
-  maths: ["quadratic-formula", "product-rule", "quotient-rule", "chain-rule", "partial-derivatives", "trapezium-rule"],
-  tools: ["pytorch", "matplotlib", "image-processing", "geospatial", "scrapy", "programming-cheatsheet"],
+  maths: [
+    "quadratic-formula",
+    "product-rule",
+    "quotient-rule",
+    "chain-rule",
+    "partial-derivatives",
+    "trapezium-rule",
+    "the-art-of-doing-science-and-engineering",
+  ],
+  tools: [
+    "pytorch",
+    "matplotlib",
+    "image-processing",
+    "geospatial",
+    "scrapy",
+    "db-workflow",
+    "programming-cheatsheet",
+  ],
   "tools/geospatial": ["geopandas-and-projections", "joins-and-proximity"],
+  economics: [
+    "why-cities-exist",
+    "alonso-muth-mills-model",
+    "rosen-roback-model",
+    "ideas-and-economic-growth",
+    "microeconomics-for-managers-chapter-2",
+  ],
 };
 
 export interface OrderableResearchItem {

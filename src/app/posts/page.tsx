@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import Date from "@/components/Date";
 import ListRow from "@/components/ListRow";
-import NavContentWrapper from "@/components/NavContentWrapper";
-import { getAllPosts } from "@/lib/posts";
+import { getAllPosts } from "@/lib/content";
 
 export const revalidate = 3600;
 
@@ -25,10 +23,10 @@ async function PostList() {
   const years = [...new Set(posts.map((p) => p.published.slice(0, 4)))];
 
   return (
-    <NavContentWrapper>
+    <>
       <h1>Blog Posts</h1>
       <p className="mb-8 text-text-muted">
-        Finished pieces, published once. For notes I keep editing, see <Link href="/research">Research</Link>.
+        Finished pieces, published once. Ongoing notes and topic folders are in the sidebar.
       </p>
 
       {years.map((year) => (
@@ -42,7 +40,7 @@ async function PostList() {
               .map((post) => (
                 <ListRow
                   key={post.slug}
-                  href={`/posts/${post.slug}`}
+                  href={post.href}
                   title={post.title}
                   meta={post.tags.join(", ")}
                   date={<Date dateString={post.published} />}
@@ -51,7 +49,7 @@ async function PostList() {
           </ul>
         </section>
       ))}
-    </NavContentWrapper>
+    </>
   );
 }
 

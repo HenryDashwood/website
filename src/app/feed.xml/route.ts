@@ -1,7 +1,7 @@
 import RSS from "rss";
 
+import { getAllPosts, readContentSource } from "@/lib/content";
 import { MdxToFeedHtml } from "@/lib/feedHtml";
-import { getAllPosts, readPostSource } from "@/lib/posts";
 
 const siteUrl = (process.env.WEBSITE_URL || "").replace(/\/$/, "");
 
@@ -26,8 +26,8 @@ export async function GET() {
   });
 
   for (const post of posts) {
-    const postUrl = `${siteUrl}/posts/${post.slug}`;
-    const source = readPostSource(post.slug);
+    const postUrl = `${siteUrl}${post.href}`;
+    const source = readContentSource(post.slug);
     const htmlContent = source ? await MdxToFeedHtml(source, { siteUrl, postUrl }) : "";
     const summary = post.description?.trim() ?? "";
 
@@ -35,6 +35,7 @@ export async function GET() {
       title: post.title,
       description: summary || htmlContent,
       url: postUrl,
+      ...(post.feedGuid ? { guid: `${siteUrl}${post.feedGuid}` } : {}),
       date: post.published,
       author: "Henry Dashwood",
       categories: post.tags.length > 0 ? post.tags : undefined,

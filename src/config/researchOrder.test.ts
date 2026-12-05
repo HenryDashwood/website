@@ -5,11 +5,11 @@ import { test } from "node:test";
 
 import { RESEARCH_ORDER, sortResearchItems } from "./researchOrder";
 
-const RESEARCH_ROOT = path.join(process.cwd(), "src/app/research");
+const CONTENT_ROOT = path.join(process.cwd(), "src/content");
 
 test("every configured RESEARCH_ORDER folder and entry exists on disk with no duplicates", () => {
   for (const [parentSlug, entries] of Object.entries(RESEARCH_ORDER)) {
-    const parentDir = parentSlug ? path.join(RESEARCH_ROOT, ...parentSlug.split("/")) : RESEARCH_ROOT;
+    const parentDir = parentSlug ? path.join(CONTENT_ROOT, ...parentSlug.split("/")) : CONTENT_ROOT;
     assert.ok(
       existsSync(parentDir) && statSync(parentDir).isDirectory(),
       `Configured research folder "${parentSlug}" does not exist at ${parentDir}`

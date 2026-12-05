@@ -3,6 +3,7 @@ export const metadata = {
   description: "An example of how to think about self-attention in an intuitive way",
   published: "2026-01-23",
   tags: ["AI"],
+  feedGuid: "/posts/attention-intuition",
 };
 
 Neural networks are universal function approximators. They can, with an infinite number of parameters and data, learn any function. In practice, we can structure our models to encode priors about the problem we are working on, significantly reducing its complexity. For instance, a convolutional neural network bakes in the assumption that local spatial patterns are important. Attention assumes that context matters, and that any token could be a relevant bit of context for any other. Relevance is determined by a token's content.

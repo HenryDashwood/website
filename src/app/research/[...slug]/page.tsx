@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import ResearchPage from "@/components/ResearchPage";
+import ContentPage from "@/components/ContentPage";
 import ResearchTopicPage from "@/components/ResearchTopicPage";
-import { getAllNotes, getAllTopics, getNavNode, getNote } from "@/lib/research";
+import { getAllResearchItems, getAllTopics, getNavNode, getResearchItem } from "@/lib/content";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -13,18 +13,18 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const [notes, topics] = await Promise.all([getAllNotes(), getAllTopics()]);
+  const [items, topics] = await Promise.all([getAllResearchItems(), getAllTopics()]);
   const paths = new Map<string, string[]>();
-  for (const item of [...notes, ...topics]) paths.set(item.slug, item.path);
+  for (const entry of [...items, ...topics]) paths.set(entry.slug, entry.path);
   return [...paths.values()].map((slug) => ({ slug }));
 }
 
 async function resolve(slug: string[]) {
   const slugPath = slug.map(decodeURIComponent).join("/");
-  const note = await getNote(slugPath);
-  if (note) return { note, topic: null };
+  const item = await getResearchItem(slugPath);
+  if (item) return { item, topic: null };
   const topic = await getNavNode(slugPath);
-  if (topic && topic.kind === "folder") return { note: null, topic };
+  if (topic && topic.kind === "folder") return { item: null, topic };
   return null;
 }
 
@@ -33,12 +33,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const resolved = await resolve(slug);
   if (!resolved) return { title: "Not Found" };
 
-  const item = resolved.note ?? resolved.topic!;
+  const entry = resolved.item ?? resolved.topic!;
+  const ogTitle = resolved.item?.ogTitle ?? entry.title;
   return {
-    title: item.title,
-    description: resolved.note?.description ?? undefined,
+    title: entry.title,
+    description: resolved.item?.description ?? undefined,
     openGraph: {
-      images: [{ url: `${process.env.WEBSITE_URL}/api/og?title=${encodeURIComponent(item.title)}` }],
+      images: [{ url: `${process.env.WEBSITE_URL}/api/og?title=${encodeURIComponent(ogTitle)}` }],
     },
   };
 }
@@ -48,5 +49,5 @@ export default async function Page({ params }: PageProps) {
   const resolved = await resolve(slug);
   if (!resolved) notFound();
 
-  return resolved.note ? <ResearchPage note={resolved.note} /> : <ResearchTopicPage node={resolved.topic!} />;
+  return resolved.item ? <ContentPage item={resolved.item} /> : <ResearchTopicPage node={resolved.topic!} />;
 }

@@ -23,24 +23,36 @@ This is a Next.js 16 personal website built with the App Router, TypeScript, and
 
 ### Content Management System
 
-Posts are single MDX files in `src/app/posts/<slug>.mdx`, served by `src/app/posts/[slug]/page.tsx`. Metadata is exported directly from the MDX file:
+All writing — both blog posts and research notes — lives as single MDX files in `src/content/`:
+
+- **Topic folders** (`src/content/<topic>/.../<slug>.mdx`) appear in the Research sidebar tree and live canonically at `/research/<topic>/.../<slug>`.
+- **Root-level files** (`src/content/<slug>.mdx`) stay outside the Research tree and live canonically at `/posts/<slug>`.
+- **Published posts** are any files (whether at root or inside a topic folder) that export `published: "YYYY-MM-DD"` in their `metadata`. They appear in `/posts` and `/feed.xml`, linking to their canonical URL.
+
+Metadata is exported directly from each MDX file:
 
 ```js
 export const metadata = {
   title: "Post Title",
   description: "Post description",
-  published: "YYYY-MM-DD",
+  published: "YYYY-MM-DD", // marks the piece as a discrete post (included in /posts and /feed.xml)
+  created: "YYYY-MM-DD", // optional, typically used for living research notes
   tags: ["Tag1", "Tag2"],
   ogTitle: "Optional shorter OG title", // optional, defaults to title
+  feedGuid: "/posts/old-slug", // optional, preserves RSS GUID if a post's URL moved
+  log: [{ date: "YYYY-MM-DD", note: "First notes" }], // optional revision log
 };
 ```
 
-The `src/lib/posts.ts` module provides:
+The `src/lib/content.ts` module provides:
 
-- `getAllPosts()` - fetches all posts, sorted by published date (newest first)
-- `getPost(slug)` - fetches a single post by slug
-- `importPost(slug)` - dynamically imports the MDX module for rendering
-- `readPostSource(slug)` - reads the raw MDX source (used by `/feed.xml`)
+- `getAllContent()` - fetches every MDX piece under `src/content/`
+- `getAllPosts()` - fetches all pieces with `published`, sorted newest first (used by `/posts` and `/feed.xml`)
+- `getStandalonePosts()` / `getStandalonePost(slug)` - root-level posts served by `src/app/posts/[slug]/page.tsx`
+- `getAllResearchItems()` / `getResearchItem(slug)` - topic-folder pieces served by `src/app/research/[...slug]/page.tsx`
+- `getResearchNav()` / `getAllTopics()` / `getNavNode(slug)` - builds the Research sidebar tree and topic outlines
+- `getBacklinks(href)` / `getHeadings(slug)` - cross-site backlinks and table of contents
+- `importContent(slug)` / `readContentSource(slug)` - dynamically imports or reads the raw MDX source
 
 ### MDX Configuration
 
@@ -73,15 +85,14 @@ The typography plugin from `@tailwindcss/typography` is enabled for prose stylin
 
 Shared site UI components live in `src/components/` (flat files for single-file components; folders only for multi-file groups like `Nav/` and `LocalImage/`):
 
-- `PostPage.tsx` - Wrapper component that dynamically imports and renders MDX content for a post
-- `NavContentWrapper.tsx` - Layout wrapper for navigation and content
-- `Content.tsx` - Content container component
+- `ContentPage.tsx` - Unified page renderer for both posts and research notes (breadcrumbs, date, TOC, backlinks, revision log)
+- `Content.tsx` - Content container component (rendered inside `src/app/layout.tsx` alongside `Nav`)
 - `Date.tsx` - Formats and displays dates consistently
-- `Nav/` - Navigation component
+- `Nav/` - Persistent sidebar navigation component (includes the collapsible `ResearchTree`)
 - `LocalImage/` - Image wrapper components (`LocalImage`, `LocalImageGrid`, `LocalImageSideBySide`)
 - `viz.tsx` - Shared interactive chart/diagram primitives (`Axes`, `Chart`, `Figure`, `Slider`, etc.)
 
-Interactive figures and visualisations specific to a post or research note live in `src/figures/<slug>/` (imported via `@/figures/<slug>/<Component>`), keeping `src/app/posts/` and `src/app/research/` purely MDX files. Promote a component to `src/components/` only when a second post or note uses it.
+Interactive figures and visualisations specific to a post or research note live in `src/figures/<slug>/` (imported via `@/figures/<slug>/<Component>`), keeping `src/content/` purely MDX files. Promote a component to `src/components/` only when a second post or note uses it.
 
 ### Media
 
@@ -110,33 +121,14 @@ Required in `.env`:
 
 TypeScript is configured with `@/*` alias pointing to `src/*` directory.
 
-## Working with Posts
+## Working with Posts and Research Notes
 
-To create a new post:
+All content lives in `src/content/`:
 
-- Run `bun run new:post <slug> [title]`, or create `src/app/posts/<slug>.mdx` directly with `export const metadata = { title, description, published, tags }`
-- Put post-specific interactive visualisations in `src/figures/<slug>/` and import them via `@/figures/<slug>/<Component>`
-
-Posts automatically appear in the posts list, sitemap, and RSS feed once created.
-
-## Working with Research notes
-
-Research notes are evolving notes, distinct from blog posts. They live as single files in `src/app/research/<topic>/.../<note>.mdx`, served by `src/app/research/[...slug]/page.tsx`. Metadata is exported from the MDX file itself:
-
-```js
-export const metadata = {
-  title: "Flash Attention",
-  description: "",
-  created: "2026-01-27",
-  tags: ["AI"],
-  log: [{ date: "2026-01-27", note: "First notes" }], // optional, shown on the note
-};
-```
-
-- `bun run new:research <path> [title]` scaffolds a note as a single `.mdx` file.
-- Put note-specific interactive visualisations in `src/figures/<note>/` and import them via `@/figures/<note>/<Component>`.
-- Put note media (images, audio, etc.) in `public/media/research/<path>/`.
-- Every folder that contains notes gets a topic page at its URL, titled from the folder name, showing its whole subtree as an outline.
-- `src/app/research/layout.tsx` renders the site nav, the collapsible research tree (`src/components/ResearchTree`, built from `getResearchNav()`), and the content. Research pages render content only, not `NavContentWrapper`.
-- `src/lib/research.ts` builds the notes, topic tree, backlinks (from `/research/...` links in MDX) and headings.
-- `src/config/researchOrder.ts` defines the custom display order of research folders and notes (interleaving folders and notes where helpful; unlisted entries fall back to folders-first alphabetical order).
+- Run `bun run new:post <slug> [title]` for a standalone post at `src/content/<slug>.mdx` (canonical URL `/posts/<slug>`, excluded from the Research tree), or `bun run new:post <topic>/<slug> [title]` for a published post filed under a Research topic (canonical URL `/research/<topic>/<slug>`, included in both the Research tree and `/posts` + `/feed.xml`).
+- Run `bun run new:research <topic>/<slug> [title]` for a living research note at `src/content/<topic>/<slug>.mdx` (add `published: "YYYY-MM-DD"` later to publish it as a post without moving the file).
+- Put interactive visualisations in `src/figures/<slug>/` and import them via `@/figures/<slug>/<Component>`.
+- Put media in `public/media/posts/<slug>/` (standalone posts) or `public/media/research/<path>/` (topic content).
+- Every folder under `src/content/` gets a topic page at `/research/<folder>`, titled from the folder name, showing its whole subtree as an outline.
+- `src/app/layout.tsx` renders the site nav (including the collapsible `ResearchTree`) and content container once for the entire site so sidebar state persists across navigations.
+- `src/config/researchOrder.ts` defines the custom display order of research folders and entries (interleaving folders and entries where helpful; unlisted entries fall back to folders-first alphabetical order).

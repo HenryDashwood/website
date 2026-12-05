@@ -22,6 +22,7 @@ const nextConfig = {
     const moved = [
       // The About page was folded into the home page (2026-11-09).
       ["/about", "/"],
+      ["/research", "/"],
       ["/research/AI/papers/big-bird", "/research/AI/long-context/big-bird"],
       ["/research/AI/papers/linformer", "/research/AI/long-context/linformer"],
       ["/research/AI/papers/longformer", "/research/AI/long-context/longformer"],
@@ -88,7 +89,7 @@ const nextConfig = {
       ],
       ["/research/data-science/tools/image-processing", "/research/tools/image-processing"],
       ["/research/data-science/tools/matplotlib", "/research/tools/matplotlib"],
-      ["/research/data-science", "/research"],
+      ["/research/data-science", "/"],
       ["/research/data-science/maths", "/research/maths"],
       ["/research/data-science/maths/calculus", "/research/maths"],
       ["/research/data-science/statistics", "/research/statistics"],
@@ -110,6 +111,14 @@ const nextConfig = {
       ["/posts/bioinformatics", "/research/biology/bioinformatics"],
       ["/posts/scrapy-notes", "/research/tools/scrapy"],
       ["/posts/programming-cheatsheet", "/research/tools/programming-cheatsheet"],
+      // Blog posts filed into research topic folders (still published as posts in /posts and RSS).
+      ["/posts/why-cities-exist", "/research/economics/why-cities-exist"],
+      ["/posts/alonso-muth-mills-model", "/research/economics/alonso-muth-mills-model"],
+      ["/posts/rosen-roback-model", "/research/economics/rosen-roback-model"],
+      ["/posts/ideas-and-economic-growth", "/research/economics/ideas-and-economic-growth"],
+      ["/posts/attention-intuition", "/research/AI/attention/attention-intuition"],
+      ["/posts/db-workflow", "/research/tools/db-workflow"],
+      ["/posts/the-art-of-doing-science-and-engineering", "/research/maths/the-art-of-doing-science-and-engineering"],
       // Post images moved to /media/posts/<slug>/ (keep old URLs working for cached RSS entries).
       ...["alonso-muth-mills-model", "california-1769-1848", "magpie", "the-art-of-doing-science-and-engineering"].map(
         (slug) => [`/images/${slug}/:path*`, `/media/posts/${slug}/:path*`]
