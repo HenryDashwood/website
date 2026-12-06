@@ -146,10 +146,14 @@ const nextConfig = {
   },
 };
 
+// U+FE0E asks for the text form of ↩; without it iOS draws the footnote back-links as emoji.
+const footnoteBackContent = "\u21A9\uFE0E";
+
 const withMDX = createMDX({
   // Add markdown plugins here, as strings for Turbopack compatibility
   options: {
     remarkPlugins: ["remark-gfm", "remark-math"],
+    remarkRehypeOptions: { footnoteBackContent },
     rehypePlugins: ["rehype-slug", "rehype-katex", ["rehype-pretty-code", rehypePrettyCodeOptions]],
   },
 });

@@ -449,7 +449,7 @@ export async function MdxToFeedHtml(source: string, options: FeedHtmlOptions): P
     .use(remarkMdx)
     .use(remarkGfm)
     .use(remarkMath)
-    .use(remarkRehype, { handlers: handlers as never })
+    .use(remarkRehype, { handlers: handlers as never, footnoteBackContent: "\u21A9\uFE0E" })
     .use(rehypeKatex, { output: "mathml" })
     .use(rehypeCleanMathml)
     .use(rehypeAbsoluteUrls, siteUrl)
