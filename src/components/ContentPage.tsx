@@ -118,7 +118,9 @@ export default async function ContentPage({ item }: { item: ContentItem }) {
                 <ul className="m-0 list-none! pl-0!">
                   {backlinks.map((source) => (
                     <li key={source.slug} className="py-1">
-                      <Link href={source.href}>{source.title}</Link>
+                      <Link href={source.href} className="text-foreground! hover:underline!">
+                        {source.title}
+                      </Link>
                     </li>
                   ))}
                 </ul>

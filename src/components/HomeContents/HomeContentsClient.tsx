@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import type { ResearchNavNode } from "@/lib/content";
+import { rowLink } from "@/lib/linkStyles";
 
 interface HomeContentsProps {
   pages: { href: string; title: string }[];
@@ -26,8 +27,6 @@ function flatten(nodes: ResearchNavNode[], trail: string[] = []): SearchEntry[] 
   ]);
 }
 
-const rowLink =
-  "flex justify-between gap-3 rounded-md px-2 py-1.5 -mx-2 text-foreground! hover:bg-foreground/[0.05] hover:no-underline!";
 const sectionHeading = "mt-0! mb-3! flex items-baseline gap-2.5 text-[1.75rem]! leading-none!";
 
 export default function HomeContentsClient({ pages, posts, research }: HomeContentsProps) {
