@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import HomeContents from "@/components/HomeContents";
 
+<div className="max-w-[1200px]!">
+
 <h1 className="sr-only">Henry Dashwood</h1>
 
 <div className="flex flex-col gap-x-10 gap-y-4 sm:flex-row sm:items-start">
@@ -14,7 +16,7 @@ import HomeContents from "@/components/HomeContents";
     height={200}
     className="h-auto w-40 shrink-0 rounded-lg sm:w-[200px]"
   />
-  <div className="min-w-0 [&>p:first-of-type]:mt-0">
+  <div className="min-w-0 max-w-2xl [&>p:first-of-type]:mt-0">
 
 I’m interested in cities, housing, transport, and the way technology shapes the built environment. A lot of my work has sat at the intersection of software, data, and the British planning system, so I’m especially drawn to questions about why we build so little, how institutions make decisions, and what better tools could do to improve the process.
 
@@ -22,21 +24,21 @@ I've been interested in technology, especially AI, from almost the moment I left
 
 I like history, economics, and geography, especially when they help explain how places ended up the way they are.
 
-<nav aria-label="Elsewhere" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-mallory-book text-[15px]">
-  <Link href="https://github.com/HenryDashwood" target="_blank" className="text-foreground!">
-    GitHub
+<nav aria-label="Elsewhere" className="-ml-1 mt-5 flex flex-wrap">
+  <Link href="https://github.com/HenryDashwood" target="_blank">
+    <Image src="/images/github.svg" width={44} height={44} alt="Github logo" className="rounded-lg p-1" />
   </Link>
-  <Link href="https://www.linkedin.com/in/henry-dashwood-42497969" target="_blank" className="text-foreground!">
-    LinkedIn
+  <Link href="https://www.linkedin.com/in/henry-dashwood-42497969" target="_blank">
+    <Image src="/images/linkedin.svg" width={44} height={44} alt="LinkedIn logo" className="rounded-lg p-1" />
   </Link>
-  <Link href="https://twitter.com/hcndashwood" target="_blank" className="text-foreground!">
-    Twitter
+  <Link href="https://twitter.com/hcndashwood" target="_blank">
+    <Image src="/images/twitter.svg" width={44} height={44} alt="Twitter logo" className="rounded-lg p-1" />
   </Link>
-  <Link href="https://bsky.app/profile/hcndashwood.bsky.social" target="_blank" className="text-foreground!">
-    Bluesky
+  <Link href="https://bsky.app/profile/hcndashwood.bsky.social" target="_blank">
+    <Image src="/images/bluesky.svg" width={44} height={44} alt="Bluesky logo" className="rounded-lg p-1" />
   </Link>
-  <Link href="/feed.xml" target="_blank" className="text-foreground!">
-    RSS
+  <Link href="/feed.xml" target="_blank">
+    <Image src="/images/rss.svg" width={44} height={44} alt="RSS feed" className="rounded-lg p-1" />
   </Link>
 </nav>
 
@@ -44,6 +46,8 @@ I like history, economics, and geography, especially when they help explain how 
 </div>
 
 <HomeContents />
+
+<div className="max-w-3xl">
 
 ## My Career
 
@@ -54,3 +58,7 @@ In 2023, I co-founded a start-up called Tract. We set out to build a land promot
 Before Tract, I worked as a data scientist and machine learning engineer at a few different places. I was one of the first users of the Transformers repository back when it was still called pytorch-pretrained-bert. I've spent a lot of time fine-tuning computer vision and language models for different tasks and working with messy tabular datasets.
 
 I created Magpie ([iOS](https://apps.apple.com/app/id6800969346), [Android](https://play.google.com/apps/testing/com.henrydashwood.magpie)). It is an app for consuming podcasts, RSS feeds, newsletters, and articles saved from the web in one place. You can either read them or have them read to you via your on-device voice, all properly connected to your phone's native media controls. You can also drive it via voice.
+
+</div>
+
+</div>
