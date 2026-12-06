@@ -16,17 +16,17 @@ function OutlineNodes({ nodes, depth }: { nodes: ResearchNavNode[]; depth: numbe
       {nodes.map((node) => (
         <li key={node.slug}>
           {node.kind === "folder" ? (
-            <details open>
-              <summary className="flex cursor-pointer list-none items-baseline gap-2 py-1.5 select-none">
+            <>
+              <div className="flex items-baseline gap-2 py-1.5">
                 <span className={`font-semibold ${depth === 0 ? "font-arizona-flare text-2xl" : "text-lg"}`}>
                   {node.title}
                 </span>
                 <span className="font-mallory-book text-sm text-text-muted">
                   {node.count} {node.count === 1 ? "note" : "notes"}
                 </span>
-              </summary>
+              </div>
               <OutlineNodes nodes={node.children} depth={depth + 1} />
-            </details>
+            </>
           ) : (
             <>
               <NoteRow node={node} />
@@ -39,11 +39,7 @@ function OutlineNodes({ nodes, depth }: { nodes: ResearchNavNode[]; depth: numbe
   );
 }
 
-/** Every folder and note beneath a point in the hierarchy, open by default, each folder collapsible. */
+/** Every folder and note beneath a point in the hierarchy. */
 export default function ResearchOutline({ nodes }: { nodes: ResearchNavNode[] }) {
-  return (
-    <div className="research-outline">
-      <OutlineNodes nodes={nodes} depth={0} />
-    </div>
-  );
+  return <OutlineNodes nodes={nodes} depth={0} />;
 }
