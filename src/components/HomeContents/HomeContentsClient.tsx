@@ -40,7 +40,7 @@ export default function HomeContentsClient({ pages, posts, research }: HomeConte
   const matches = needle ? entries.filter((entry) => entry.title.toLowerCase().includes(needle)) : [];
 
   return (
-    <section id="contents" aria-label="Contents" className="mt-14 scroll-mt-6 font-mallory-book">
+    <section id="contents" aria-label="Contents" className="mt-14 mb-16 scroll-mt-6 font-mallory-book">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-5">
         <nav
           aria-label="Pages"
