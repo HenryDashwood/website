@@ -412,12 +412,12 @@ img {
 }
 
 /* Expandable asides: no box. A link-blue summary with a chevron; open content hangs off a faint rule. */
-details:not(.research-outline details) {
+details {
   position: relative;
   margin-top: 1rem;
 }
 
-details:not(.research-outline details) > summary {
+details > summary {
   list-style: none;
   cursor: pointer;
   font-family: var(--font-mallory-book), system-ui, sans-serif;
@@ -426,15 +426,15 @@ details:not(.research-outline details) > summary {
   color: var(--color-link);
 }
 
-details:not(.research-outline details) > summary::-webkit-details-marker {
+details > summary::-webkit-details-marker {
   display: none;
 }
 
-details:not(.research-outline details) > summary:hover {
+details > summary:hover {
   text-decoration: underline;
 }
 
-details:not(.research-outline details) > summary::before {
+details > summary::before {
   content: "";
   display: inline-block;
   width: 0.45em;
@@ -446,50 +446,26 @@ details:not(.research-outline details) > summary::before {
   transition: transform 0.15s ease;
 }
 
-details:not(.research-outline details)[open] > summary::before {
+details[open] > summary::before {
   transform: rotate(45deg);
 }
 
-details:not(.research-outline details)[open] {
+details[open] {
   padding-left: 1.4rem;
   padding-bottom: 0.25rem;
 }
 
-details:not(.research-outline details)[open] > summary {
+details[open] > summary {
   margin-left: -1.4rem;
 }
 
-details:not(.research-outline details)[open]::after {
+details[open]::after {
   content: "";
   position: absolute;
   top: 2rem;
   bottom: 0;
   left: 0.3rem;
   border-left: 1.5px solid color-mix(in srgb, var(--foreground) 18%, transparent);
-}
-
-/* Research outlines use <details> for collapsible folders */
-.research-outline details summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.research-outline details summary::-webkit-details-marker {
-  display: none;
-}
-
-.research-outline details summary::before {
-  content: "▶";
-  display: inline-block;
-  width: 0.75rem;
-  margin-right: 0.25rem;
-  font-size: 0.65rem;
-  color: var(--color-text-muted);
-  transition: transform 0.3s ease;
-}
-
-.research-outline details[open] summary::before {
-  transform: rotate(90deg);
 }
 
 /* Prose content wrapper - constrains regular content but allows breakouts */

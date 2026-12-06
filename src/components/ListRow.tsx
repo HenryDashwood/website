@@ -18,7 +18,9 @@ export default function ListRow({ href, title, meta, date }: ListRowProps) {
   return (
     <li className="py-2 font-mallory-book lg:flex lg:items-baseline lg:justify-between lg:gap-x-4">
       <div>
-        <Link href={href}>{title}</Link>
+        <Link href={href} className="text-foreground! hover:underline!">
+          {title}
+        </Link>
         {hasMeta && <span className="hidden text-sm text-text-muted lg:inline"> {meta}</span>}
       </div>
       <div className="mt-0.5 text-sm text-text-muted lg:mt-0 lg:shrink-0">
