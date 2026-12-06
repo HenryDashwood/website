@@ -2,8 +2,8 @@ import React from "react";
 
 const Content = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="flex h-full grow items-start justify-center overflow-x-clip px-2 pt-16 sm:px-4 sm:pt-5 md:px-8 lg:px-8">
-      <div className="mt-4 mb-4 flex w-full flex-col rounded-lg sm:mt-0">
+    <div className="flex justify-center overflow-x-clip px-4 pt-8 pb-16 sm:px-6 sm:pt-12 md:px-8">
+      <div className="flex w-full flex-col">
         <div className="prose-content w-full">{children}</div>
       </div>
     </div>

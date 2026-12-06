@@ -85,7 +85,7 @@ h1 {
   font-size: 2.25rem;
 }
 
-/* A page title that opens the page sits on the same baseline as "Home" in the sidebar */
+/* A page title that opens the page sits flush with the top of the content */
 .prose-content > h1:first-child,
 .prose-content article > h1:first-child {
   margin-top: 0;
@@ -387,13 +387,6 @@ a {
 /* Handle long URLs specifically */
 a[href^="http"] {
   word-break: break-all;
-}
-
-/* Override word-break for nav links to wrap at word boundaries */
-.bg-nav-background a {
-  word-break: normal;
-  overflow-wrap: normal;
-  white-space: normal;
 }
 
 /* Ensure images don't overflow */

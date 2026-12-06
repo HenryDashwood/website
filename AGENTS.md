@@ -25,8 +25,8 @@ This is a Next.js 16 personal website built with the App Router, TypeScript, and
 
 All writing — both blog posts and research notes — lives as single MDX files in `src/content/`:
 
-- **Topic folders** (`src/content/<topic>/.../<slug>.mdx`) appear in the Research sidebar tree and live canonically at `/research/<topic>/.../<slug>`.
-- **Root-level files** (`src/content/<slug>.mdx`) stay outside the Research tree and live canonically at `/posts/<slug>`.
+- **Topic folders** (`src/content/<topic>/.../<slug>.mdx`) appear in the Research topics (home page contents and running-head menus) and live canonically at `/research/<topic>/.../<slug>`.
+- **Root-level files** (`src/content/<slug>.mdx`) stay outside the Research topics and live canonically at `/posts/<slug>`.
 - **Published posts** are any files (whether at root or inside a topic folder) that export `published: "YYYY-MM-DD"` in their `metadata`. They appear in `/posts` and `/feed.xml`, linking to their canonical URL.
 
 Metadata is exported directly from each MDX file:
@@ -50,7 +50,7 @@ The `src/lib/content.ts` module provides:
 - `getAllPosts()` - fetches all pieces with `published`, sorted newest first (used by `/posts` and `/feed.xml`)
 - `getStandalonePosts()` / `getStandalonePost(slug)` - root-level posts served by `src/app/posts/[slug]/page.tsx`
 - `getAllResearchItems()` / `getResearchItem(slug)` - topic-folder pieces served by `src/app/research/[...slug]/page.tsx`
-- `getResearchNav()` / `getAllTopics()` / `getNavNode(slug)` - builds the Research sidebar tree and topic outlines
+- `getResearchNav()` / `getAllTopics()` / `getNavNode(slug)` - builds the Research hierarchy used by the running head, home page contents and topic outlines
 - `getBacklinks(href)` / `getHeadings(slug)` - cross-site backlinks and table of contents
 - `importContent(slug)` / `readContentSource(slug)` - dynamically imports or reads the raw MDX source
 
@@ -83,12 +83,13 @@ The typography plugin from `@tailwindcss/typography` is enabled for prose stylin
 
 ### Component Architecture
 
-Shared site UI components live in `src/components/` (flat files for single-file components; folders only for multi-file groups like `Nav/` and `LocalImage/`):
+Shared site UI components live in `src/components/` (flat files for single-file components; folders only for multi-file groups like `RunningHead/` and `LocalImage/`):
 
 - `ContentPage.tsx` - Unified page renderer for both posts and research notes (breadcrumbs, date, TOC, backlinks, revision log)
-- `Content.tsx` - Content container component (rendered inside `src/app/layout.tsx` alongside `Nav`)
+- `Content.tsx` - Content container component (rendered inside `src/app/layout.tsx` below `RunningHead`)
 - `Date.tsx` - Formats and displays dates consistently
-- `Nav/` - Persistent sidebar navigation component (includes the collapsible `ResearchTree`)
+- `RunningHead/` - The bar at the top of every page except home: a trail (`Contents / AI / Attention / Note`) whose folder steps open menus of what the folder contains
+- `HomeContents/` - The site's contents on the home page (`/#contents`): standalone pages, recent posts, every research topic, and a filter
 - `LocalImage/` - Image wrapper components (`LocalImage`, `LocalImageGrid`, `LocalImageSideBySide`)
 - `viz.tsx` - Shared interactive chart/diagram primitives (`Axes`, `Chart`, `Figure`, `Slider`, etc.)
 
@@ -130,5 +131,6 @@ All content lives in `src/content/`:
 - Put interactive visualisations in `src/figures/<slug>/` and import them via `@/figures/<slug>/<Component>`.
 - Put media in `public/media/posts/<slug>/` (standalone posts) or `public/media/research/<path>/` (topic content).
 - Every folder under `src/content/` gets a topic page at `/research/<folder>`, titled from the folder name, showing its whole subtree as an outline.
-- `src/app/layout.tsx` renders the site nav (including the collapsible `ResearchTree`) and content container once for the entire site so sidebar state persists across navigations.
+- `src/app/layout.tsx` renders the `RunningHead` and content container once for the entire site. The home page (`src/app/page.mdx`) holds the intro and the full contents; there is no sidebar.
 - `src/config/researchOrder.ts` defines the custom display order of research folders and entries (interleaving folders and entries where helpful; unlisted entries fall back to folders-first alphabetical order).
+- `RESEARCH_SEQUENCES` in the same file lists folders whose notes are read in order. Each note in such a folder ends with a numbered list of the folder's notes, and the folder's running-head menu is numbered. Other folders have no ordering UI.
