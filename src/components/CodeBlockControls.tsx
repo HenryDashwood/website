@@ -50,20 +50,15 @@ export default function CodeBlockControls({ figureRef }: CodeBlockControlsProps)
   }, [copied]);
 
   return (
-    <button type="button" className="copy-code-button not-prose" onClick={onCopy} aria-live="polite" title="Copy code">
-      <span className="sr-only">{copied ? "Copied" : "Copy code"}</span>
-      {copied ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M9 16.2 4.8 12l1.4-1.4L9 13.4l8.8-8.8L19.2 6z" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m0 16H10V7h9z"
-          />
-        </svg>
-      )}
+    <button type="button" className="copy-code-button" onClick={onCopy} aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {copied ? (
+          <path fill="none" stroke="currentColor" strokeWidth="2" d="m5 12.5 4.5 4.5L19 7.5" />
+        ) : (
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" d="M9 9h10v12H9zM5 15V3h10" />
+        )}
+      </svg>
+      {copied ? "Copied" : "Copy"}
     </button>
   );
 }

@@ -61,7 +61,7 @@ MDX is configured in `next.config.mjs` with the following plugins:
 - `remark-gfm` - GitHub Flavoured Markdown
 - `remark-math` - Maths notation support
 - `rehype-katex` - KaTeX math rendering (requires importing `katex/dist/katex.min.css` in layout)
-- `rehype-pretty-code` - Code syntax highlighting with Shiki
+- `rehype-pretty-code` - Code syntax highlighting with Shiki, using the site's own theme in `src/lib/shikiTheme.json` (blocks are rendered by `CodeFigure.tsx`: language label, Copy button, edge fade)
 
 ### Styling
 

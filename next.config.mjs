@@ -1,6 +1,11 @@
 import createMDX from "@next/mdx";
+import { readFileSync } from "fs";
+
+// Code block colours: a warm, muted theme that sits on the site's cream panels (src/lib/shikiTheme.json).
+const shikiTheme = JSON.parse(readFileSync(new URL("./src/lib/shikiTheme.json", import.meta.url), "utf-8"));
+
 const rehypePrettyCodeOptions = {
-  theme: "slack-ochin",
+  theme: shikiTheme,
   defaultLang: {
     block: "plaintext",
     inline: "plaintext",
