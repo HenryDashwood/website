@@ -41,18 +41,18 @@ Deep dives: [Positional encoding](/research/AI/positional-encoding/overview) · 
 
 Early learned absolute embeddings had no representation beyond their training length, and sinusoidal encodings failed to extrapolate in practice. Progress came in two steps:
 
-1. **Relative & rotary schemes**: Relative positional embeddings (Shaw et al., 2018; Transformer-XL; T5), ALiBi (2021), and **RoPE** (2021). ALiBi extrapolates perplexity zero-shot, but its rigid linear decay suppresses distant tokens and hurts retrieval; RoPE's rotations proved more expressive and won out in open frontier models.
-2. **Fixing RoPE's extrapolation cliff**: Beyond training length, RoPE's _low-frequency_ dimensions enter unseen rotation angles. **Position Interpolation**, **NTK-aware scaling**, **YaRN** (adding softmax temperature scaling), and **Adjusted Base Frequency (ABF)** let models stretch RoPE cleanly to 128K+ tokens with minimal extra training.
+1. **Relative, rotary & position-free schemes**: Relative positional embeddings (Shaw et al., 2018; Transformer-XL; T5), ALiBi (2021), **RoPE** (2021), and **NoPE** (no positional embeddings — causal masking alone encodes position, used in modern hybrids like Llama 4's iRoPE). ALiBi extrapolates perplexity zero-shot, but its rigid linear decay suppresses distant tokens and hurts retrieval; RoPE's rotations proved more expressive and won out in open frontier models.
+2. **Fixing RoPE's extrapolation cliff**: Beyond training length, RoPE's _low-frequency_ dimensions enter unseen rotation angles. **Position Interpolation**, **NTK-aware scaling**, **YaRN** (adding softmax temperature scaling), **Adjusted Base Frequency (ABF)** (the production workhorse), and **LongRoPE** let models stretch RoPE cleanly to 128K–2M+ tokens with minimal extra training.
 
 ## Memory-efficient attention and the KV cache
 
 Deep dives: [Flash Attention](/research/AI/attention/flash-attention) · [KV cache and inference memory](/research/AI/systems/kv-cache)
 
-- **FlashAttention (2022–2024)** solved the $O(n^2)$ memory wall without approximation by tiling $Q, K, V$ in fast on-chip SRAM with online softmax, never materialising the full $N \times N$ matrix in HBM.
-- **KV-cache scaling at inference**: Even with FlashAttention, autoregressive decoding must store Keys and Values for every prior token. Under standard MHA, a 70B model at 128K context would need ~344 GB just for the KV cache.
-  - **MQA** and **GQA** shrink the cache dramatically by sharing KV heads across query heads (Llama 3 70B's 8 KV heads cut that 128K cache 8× to ~43 GB).
-  - **PagedAttention** eliminates 60–80% pre-allocation fragmentation via OS-style virtual memory blocks.
-  - **Compression & eviction** (INT8/INT4/KIVI quantisation, H2O, StreamingLLM attention sinks) push inference memory down further.
+- **FlashAttention (2022–2024)** solved the $O(n^2)$ memory wall during training and prefill without approximation by tiling $Q, K, V$ in fast on-chip SRAM with online softmax, never materialising the full $N \times N$ matrix in HBM. **FlashDecoding** extended this to single-token generation by parallelising across the KV sequence dimension.
+- **Prefill vs. decode & KV-cache scaling**: While prefill is compute-bound, autoregressive decoding streams the entire KV cache out of HBM on every generated token and is heavily **memory-bandwidth-bound**. Under standard MHA, a 70B model at 128K context would need ~344 GB just for the KV cache.
+  - **MQA**, **GQA**, and **Multi-Head Latent Attention (MLA)** shrink the cache dramatically — Llama 3 70B's GQA (8 KV heads) cuts that 128K cache 8× to ~43 GB, while DeepSeek's MLA compresses K and V into a shared low-rank latent vector for a >90% reduction without sacrificing MHA quality.
+  - **PagedAttention**, **prefix caching** (RadixAttention / vLLM APC), and **prefill–decode disaggregation** (DistServe) eliminate memory fragmentation and keep long-context serving affordable.
+  - **Compression & eviction** (INT8/INT4/KIVI quantisation, H2O, StreamingLLM attention sinks, offline compression) push inference memory down further.
 
 ## Scaling across GPUs with sequence parallelism
 
@@ -61,24 +61,18 @@ Deep dive: [Sequence parallelism](/research/AI/systems/sequence-parallelism)
 At 1M+ tokens, weights plus KV cache exceed any single GPU's HBM (e.g., ~140 GB weights + ~328 GB KV cache for a 70B GQA model at 1M tokens vs. 80 GB on an H100). Distributing the sequence across devices unlocks million-token contexts:
 
 - **DeepSpeed Ulysses** splits across attention heads via All-to-All communication (capped by head / KV-head count).
-- **Ring Attention** (and Meta's Context Parallelism) chunks the sequence around a ring of GPUs, overlapping KV transfers with attention compute so context length scales linearly with device count.
+- **Ring Attention** chunks the sequence around a ring of GPUs, overlapping KV transfers with attention compute so context length scales linearly with device count — refined with **Striped / Zig-Zag Ring Attention** to fix causal load imbalance, and Meta's **Context Parallelism** (Pass-KV vs. Pass-Q) for production million-token inference.
 - **LongNet** pairs exponentially dilated sparse attention with distributed sequence parallelism.
 
-## Long-context training techniques
+## Long-context training and evaluation
 
 Deep dive: [Long-context training and evaluation](/research/AI/long-context/training-and-evaluation)
 
-Training on long contexts from step 0 is inefficient and unstable. Production models train mostly at 4K–8K, then run **long-context continued pre-training (LCPT / mid-training)** with progressively longer sequences, a raised RoPE base $b$, a balanced mix of short and long data, and attention-logit stabilisers (**QK-Norm**, **logit soft-capping**, **Z-loss**).
+- **Mid-training (LCPT)**: Production models train mostly at 4K–8K, then run **long-context continued pre-training** with progressively longer sequences, a raised RoPE base $b$, balanced short/long data, **intra-document attention masking**, and attention-logit stabilisers (**QK-Norm**, **logit soft-capping**, **Z-loss**).
+- **Post-training & effective context**: Teaching a model to _use_ 1M tokens requires synthetic multi-document QA and retrieval data. Evaluations from **Lost in the Middle** and **Needle-in-a-Haystack** to **RULER**, **BABILong**, and **NoLiMa** show that a model's _effective_ reasoning window is often significantly shorter than its advertised context length.
 
-## Recurrence and alternatives to dense attention
+## Recurrence, hardware-aware sparsity, and alternatives to dense attention
 
 Deep dive: [Alternatives to dense attention](/research/AI/alternatives-to-attention)
 
-Alongside scaling dense attention, a parallel line of work explores architectures that avoid quadratic attention altogether or blend it with cheaper layers: segment-level recurrence (**Transformer-XL**, **Compressive Transformer**), state-space and linear models (**RetNet**, **S4**, **Mamba**), **hybrids** (**Jamba**, interleaved local + global attention as in Mistral, Gemma 2/3, and Llama 4), and latent bottlenecks (**Perceiver**).
-
-## Other papers to read
-
-- [LongRoPE: Extending LLM Context Window Beyond 2 Million Tokens](https://arxiv.org/pdf/2402.13753)
-- [BurstAttention: An Efficient Distributed Attention Framework for Extremely Long Sequences](https://arxiv.org/pdf/2403.09347)
-- [Make Your LLM Fully Utilize the Context](https://arxiv.org/abs/2404.16811)
-- [LLoCO: Learning Long Contexts Offline](https://arxiv.org/abs/2404.07979)
+Alongside scaling dense attention, parallel lines of work reduce or replace quadratic attention: early segment-level recurrence (**Transformer-XL**, **Compressive Transformer** — stalled by stopped gradients and staleness), a 2024–2026 wave of **hardware-aware block-sparse attention** (**FlexAttention**, DeepSeek **NSA/DSA**, Moonshot **MoBA**), state-space and linear models (**RetNet**, **S4**, **Mamba**), **frontier hybrids** (**Jamba**, **MiniMax-01**, **Qwen3-Next**, and interleaved local + global attention in Mistral, Gemma 2/3, and Llama 4), and latent bottlenecks (**Perceiver**).

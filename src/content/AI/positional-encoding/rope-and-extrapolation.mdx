@@ -1,6 +1,7 @@
 export const metadata = {
   title: "RoPE and length extrapolation",
-  description: "Rotary position embeddings, why they fail past training length, and scaling fixes (PI, NTK, YaRN).",
+  description:
+    "Rotary position embeddings, why they fail past training length, and scaling fixes (PI, NTK, YaRN, ABF, LongRoPE).",
   created: "2026-01-26",
   tags: ["AI"],
 };
@@ -65,3 +66,16 @@ Related analyses: [Effective Long-Context Scaling of Foundation Models](https://
   By dividing by a smaller number (effectively multiplying the logits), YaRN "sharpens" the distribution, counteracting the entropy increase caused by the longer sequence.
 - Combined with an "NTK-by-parts" interpolation strategy, YaRN extended Llama 2 to a 128K context with just 0.1% of pre-training data.
 - Dynamic variants adjust scaling based on current sequence length, enabling zero-shot context extension without fine-tuning.
+
+### Adjusted Base Frequency (ABF)
+
+- 2023 — [Effective Long-Context Scaling of Foundation Models](https://arxiv.org/pdf/2309.16039) (Xiong et al., Meta)
+- Rather than applying a complex post-hoc interpolation formula at inference, ABF simply **increases the RoPE base $b$** (e.g. from the original $10{,}000$ to $500{,}000$, $1{,}000{,}000$, or $10{,}000{,}000$) in $\theta_i = b^{-2i/d}$ and runs [long-context continued pre-training](/research/AI/long-context/training-and-evaluation).
+- Raising $b$ lowers the rotation frequencies (stretching the wavelengths) across dimensions, keeping long-range interactions from wrapping or drifting out of distribution, while leaving high-frequency local resolution largely intact.
+- Despite its simplicity, ABF + continued pre-training became the workhorse production recipe in Code Llama ($b = 10^6$), Llama 3 ($b = 5 \times 10^5$, combined with piecewise frequency scaling in Llama 3.1), and Qwen2.5 ($b = 10^6$).
+
+### LongRoPE
+
+- 2024 — [LongRoPE: Extending LLM Context Window Beyond 2 Million Tokens](https://arxiv.org/pdf/2402.13753) (Ding et al., Microsoft Research)
+- Observes two further non-uniformities missed by hand-tuned formulas: different RoPE dimensions tolerate different rescaling factors, and **early tokens** (near the start of the sequence, acting as attention anchors) suffer disproportionately if interpolated.
+- Uses an evolutionary search to find optimal per-dimension rescale factors (leaving initial tokens uninterpolated) and applies progressive two-stage extension to push models past 2M tokens while preserving short-context accuracy.

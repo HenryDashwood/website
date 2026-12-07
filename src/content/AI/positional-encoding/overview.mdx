@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Positional encoding",
-  description: "From learned absolute embeddings to relative encodings and ALiBi.",
+  description: "From learned absolute embeddings to relative encodings, ALiBi, NoPE, and RoPE.",
   created: "2026-01-26",
   tags: ["AI"],
 };
@@ -36,6 +36,13 @@ Sinusoidal encodings theoretically could extrapolate, but in practice, perplexit
 - ALiBi models maintain low language-modelling perplexity zero-shot at lengths well beyond training because the penalty mechanism is inherently length-agnostic. It was used in MPT (MosaicML) and BLOOM.
 - However, its rigid linear decay strongly suppresses attention to distant tokens, hurting long-range retrieval tasks (like needle-in-a-haystack), and makes it less expressive than the complex-valued rotations of RoPE. RoPE's flexibility, combined with frequency-scaling techniques (such as ABF, NTK-by-parts, and YaRN), ultimately won the adoption war in open frontier models like Llama 3 (which uses piecewise frequency scaling plus a raised RoPE base), Qwen, Mistral, and DeepSeek.
 
+## NoPE (No Positional Embeddings)
+
+- 2023 — [The Impact of Positional Encoding on Length Generalization in Transformers](https://arxiv.org/pdf/2305.19466) (Kazemnejad et al.)
+- Decoder-only transformers do not strictly need explicit positional encodings at all: because [causal attention](/research/AI/attention/causal-attention) masks out future tokens, the number of visible preceding tokens (and attention to boundary tokens like BOS) implicitly encodes both absolute and relative position.
+- Empirically, NoPE often generalises to longer sequences better than ALiBi or unscaled RoPE on algorithmic tasks.
+- Modern production hybrids combine the strengths of both: e.g. **Llama 4's iRoPE** and **SmolLM3** interleave local layers using RoPE (for sharp local syntax) with global layers using NoPE (for length-agnostic long-range retrieval without RoPE's phase extrapolation issues).
+
 ## Rotary position embeddings (RoPE)
 
-See [RoPE and length extrapolation](/research/AI/positional-encoding/rope-and-extrapolation) for the RoPE formulation, why extrapolation breaks down at long distances, and scaling techniques (Position Interpolation, NTK-aware scaling, YaRN).
+See [RoPE and length extrapolation](/research/AI/positional-encoding/rope-and-extrapolation) for the RoPE formulation, why extrapolation breaks down at long distances, and scaling techniques (Position Interpolation, NTK-aware scaling, YaRN, ABF, and LongRoPE).

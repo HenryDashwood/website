@@ -34,9 +34,14 @@ A key precursor was [Self-attention Does Not Need $O(n^2)$ Memory](https://arxiv
 
 - Flash Attention 2
   - 2023
-  - Added parallisation over the sequence dimension, allowing it to use more streaming multiprocessors on the GPU for long sequences.
+  - Added parallelisation over the sequence dimension, allowing it to use more streaming multiprocessors on the GPU for long sequences.
   - Reduced the number of non-matrix-multiplication operations that do not use Tensor Cores, e.g. scaling and masking
   - ~350 TFLOPS (FP16)
+
+- FlashDecoding
+  - 2023 — [Flash-Decoding for long-context inference](https://crfm.stanford.edu/2023/10/12/flashdecoding.html)
+  - FlashAttention-2 parallelises across batch size, heads, and **query** sequence length. During autoregressive decoding, query length is 1, so with small batch sizes and very long KV caches most of the GPU's streaming multiprocessors sit idle.
+  - FlashDecoding additionally splits and parallelises across the **key/value sequence length**, computes partial attention outputs and log-sum-exp stats in parallel, and merges them in a quick reduction step — yielding up to 8× faster attention decoding on long contexts.
 
 - Flash Attention 3
   - 2024

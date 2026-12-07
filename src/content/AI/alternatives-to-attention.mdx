@@ -1,6 +1,7 @@
 export const metadata = {
   title: "Alternatives to dense attention",
-  description: "Recurrent transformers, state-space models (S4, Mamba), hybrid architectures, and latent bottlenecks.",
+  description:
+    "Recurrent transformers, hardware-aware sparse attention, state-space models (S4, Mamba), frontier hybrid architectures, and latent bottlenecks.",
   created: "2026-01-26",
   tags: ["AI"],
 };
@@ -23,21 +24,40 @@ Transformer-XL was also built on [relative positional encodings](/research/AI/po
 
 During the forward pass, the Query vector attends to a concatenation of the current segment, the primary memory, and the compressed memory. Because the compression function is differentiable, the model learns during training how to compress memories while preserving the underlying information.
 
-## Possible successors to dense attention
+### Why segment recurrence stalled
+
+Despite strong perplexity gains on 2019 language-modelling benchmarks, Transformer-XL and Compressive Transformer did not become the dominant LLM paradigm:
+
+- **Stopped gradients**: Because gradients do not flow into cached segments, the model cannot learn direct long-range credit assignment across segment boundaries (e.g. learning what to encode now so it can be retrieved 50K tokens later).
+- **Stale memory representations**: During training, cached hidden states were produced under earlier weight snapshots and drift out of sync as weights update.
+- **Parallelism friction**: Segment-by-segment sequential dependencies fit less cleanly into large-scale pre-training pipelines than simply scaling full-sequence [Flash Attention](/research/AI/attention/flash-attention) + [sequence parallelism](/research/AI/systems/sequence-parallelism).
+
+## The return of hardware-aware sparse attention (2024–2026)
+
+Early 2020 sparse transformers ([Longformer](/research/AI/papers/longformer), [Big Bird](/research/AI/papers/big-bird), [Reformer](/research/AI/papers/reformer)) lost out to dense FlashAttention because unstructured/index-gathered sparsity wasted GPU Tensor Cores. From 2024 onward, sparsity came back **co-designed with IO-aware block kernels**:
+
+- **FlexAttention** (2024 — [PyTorch / Meta](https://arxiv.org/pdf/2412.05496)): A `torch.compile` programming model that compiles arbitrary block-sparse masks and score modifications (sliding windows, document masks, ALiBi, soft-capping) directly into fused FlashAttention-class kernels, eliminating the need to hand-write CUDA for every sparse pattern.
+- **Native Sparse Attention (NSA)** (2025 — [DeepSeek](https://arxiv.org/pdf/2502.11089), followed by DeepSeek Sparse Attention / DSA in DeepSeek-V3.2): Combines three hardware-aligned branches — coarse-grained compressed blocks, fine-grained dynamically selected blocks, and a local sliding window — all aligned to Tensor Core tile sizes and trained end-to-end. Delivers genuine wall-clock speedups for both training and long-context decoding without sacrificing needle retrieval.
+- **Mixture of Block Attention (MoBA)** (2025 — [Moonshot AI](https://arxiv.org/pdf/2502.13189)): Applies Mixture-of-Experts routing directly to context blocks, allowing each query token to dynamically attend only to the most relevant blocks of keys/values, while falling back cleanly to full attention when needed.
+
+## Linear attention, state-space models, and frontier hybrids
 
 - **Mega** (2022): Moving-average equipped gated attention with exponential decay.
 - **RetNet** (2023 — [Retentive Network: A Successor to Transformer for Large Language Models](https://arxiv.org/pdf/2307.08621)).
 - **State-space models (SSMs)**:
-  - S4
-  - Hydra
-  - **Mamba**:
+  - S4, Hydra
+  - **Mamba** (Gu & Dao, 2023; Mamba-2, 2024):
     - Replaces attention with a selective scan mechanism.
-    - Throughput scales linearly $O(N)$.
-    - The "KV cache" does not grow — it is a fixed-size state.
-    - Struggles with "copying" tasks: because it compresses the entire history into a fixed-size state, it cannot perfectly recall a specific token from 100K steps ago if that token was not deemed "important" at the time. The transformer, by keeping the full KV cache, has "perfect memory".
-  - **Jamba**:
-    - Interleaves Mamba layers (for throughput and memory savings) with occasional transformer attention layers (for retrieval capability).
+    - Throughput scales linearly $O(N)$, and the "KV cache" does not grow — it is a fixed-size recurrent state.
+    - Struggles with exact "copying" and associative recall tasks: because it compresses the entire history into a fixed-size state, it cannot perfectly recall an arbitrary token from 100K steps ago if that token was not deemed important at the time. A transformer keeping the full [KV cache](/research/AI/systems/kv-cache) retains lossless lookup.
+- **Hybrid SSM / linear-attention + softmax-attention models**:
+  - **Jamba** (AI21, 2024): Interleaves Mamba layers (for throughput and constant memory) with periodic full attention layers (for exact retrieval).
+  - **MiniMax-01** (2025 — [MiniMax-01: Scaling Foundation Models with Lightning Attention](https://arxiv.org/pdf/2501.08313)): A 456B MoE frontier model pairing linear **Lightning Attention** layers with periodic softmax attention layers (7:1 ratio), scaling to 1M training context and 4M inference context.
+  - **Qwen3-Next / Nemotron-H** (2025): Production-scale hybrids interleaving gated linear recurrence (e.g. Gated DeltaNet) or Mamba-2 blocks with sparse full-attention layers.
 - **Interleaved local + global attention models**:
-  - Alternating cheap local (sliding-window or chunked) attention layers with periodic global attention layers — seen early in GPT-3 (alternating dense and locally banded sparse layers) and widely adopted in modern models like Mistral, Gemma 2/3, and Llama 4.
-- **Perceiver**:
+  - Alternating cheap local (sliding-window or chunked) attention layers with periodic global attention layers — seen early in GPT-3 (alternating dense and locally banded sparse layers) and widely adopted in modern models because local layers cap KV-cache growth at the window size:
+    - **Mistral** (sliding-window attention)
+    - **Gemma 2 & Gemma 3** (Gemma 3 uses a 5:1 ratio of 1,024-token local sliding-window layers to global full-attention layers, slashing KV-cache footprint at 128K context)
+    - **Llama 4 (iRoPE)** (interleaves chunked local RoPE layers with global [NoPE](/research/AI/positional-encoding/overview) layers)
+- **Perceiver** (Jaegle et al., 2021):
   - A multi-modal model that uses a latent bottleneck to handle very large inputs by projecting them to a smaller set of latent vectors.

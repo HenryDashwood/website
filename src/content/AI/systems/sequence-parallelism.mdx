@@ -29,7 +29,23 @@ To handle 1M+ token contexts, the sequence itself must be distributed across mul
   5. This repeats $N$ times until every Query has attended to every Key in the distributed system.
 - Allows context length to scale linearly with the number of GPUs.
 - The only cost is the latency of the ring pass, which is effectively hidden by the compute-heavy attention calculation.
-- Meta's [Context Parallelism for Scalable Million-Token Inference](https://arxiv.org/pdf/2411.01783) (2024) refined distributed context parallelism for production inference, achieving 1 million token pre-fill with Llama 3 405B in 77 seconds on 128 H100s at 93% efficiency.
+
+### Causal load imbalance: Striped and Zig-Zag Ring Attention
+
+Naive Ring Attention suffers from severe **load imbalance** under [causal attention](/research/AI/attention/causal-attention). Because token $i$ only attends to tokens $j \le i$, the lower-triangular attention mask means:
+
+- GPU 1 (holding the earliest chunk) has nothing to attend to in chunks $2 \dots N$ and sits mostly idle.
+- GPU $N$ (holding the final chunk) must attend to all $N$ chunks, becoming the straggler (~50% wasted compute across the cluster).
+
+Two clean fixes restore near-100% balance:
+
+- **Striped Attention** (2023 — [Striped Attention: Faster Ring Attention for Causal Transformers](https://arxiv.org/pdf/2311.09431)): Distributes tokens in a strided / round-robin ("striped") pattern across GPUs rather than contiguous blocks, so every GPU holds tokens spread evenly across the whole sequence.
+- **Zig-Zag Ring Attention**: Splits the sequence into $2N$ chunks and pairs one early chunk with one symmetric late chunk on each GPU (e.g., GPU 1 gets chunks $1$ and $2N$, GPU 2 gets chunks $2$ and $2N - 1$). Every GPU performs identical causal FLOPs while keeping larger contiguous blocks than token-level striping.
+
+### Production context parallelism and variants
+
+- **Meta Context Parallelism** (2024 — [Context Parallelism for Scalable Million-Token Inference](https://arxiv.org/pdf/2411.01783)): Refined distributed context parallelism for inference, comparing **Pass-KV** (classic Ring Attention, best when prefilling a full prompt) against **Pass-Q** (passing smaller query chunks around a static KV cache, ideal when a short follow-up turn queries a huge cached context). Achieved 1 million token pre-fill with Llama 3 405B in 77 seconds on 128 H100s at 93% parallelisation efficiency.
+- **BurstAttention** (2024 — [BurstAttention: An Efficient Distributed Attention Framework for Extremely Long Sequences](https://arxiv.org/pdf/2403.09347)): Combines FlashAttention-style tiling with double-buffered ring communication and topology-aware scheduling to further cut distributed attention communication overhead at extreme lengths.
 
 ## LongNet
 

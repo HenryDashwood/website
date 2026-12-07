@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Long-context training and evaluation",
   description:
-    "Curriculum learning, long-context continued pre-training, dataset balancing, and stabilising logit growth.",
+    "Curriculum learning, LCPT, intra-document masking, logit stabilisation, long-context post-training, and nominal vs. effective context benchmarks.",
   created: "2026-01-26",
   tags: ["AI"],
 };
@@ -11,12 +11,14 @@ export const metadata = {
 Training on long-context tasks from the start is inefficient and unstable. The standard recipe is:
 
 - Train on standard context (4K or 8K) for ~90% of training steps to teach language, logic, and facts.
-- Run **long-context continued pre-training (LCPT / mid-training)** on progressively longer sequences (16K → 64K → 128K).
-- During LCPT, the [RoPE](/research/AI/positional-encoding/rope-and-extrapolation) base $b$ (in $\theta_i = b^{-2i/d}$) is often increased (e.g. from 10,000 to 500,000), which _lowers_ the rotation frequencies and stretches wavelengths to accommodate the new lengths.
+- Run **long-context continued pre-training (LCPT / mid-training)** on progressively longer sequences (16K → 64K → 128K+).
+- During LCPT, the [RoPE](/research/AI/positional-encoding/rope-and-extrapolation) base $b$ (in $\theta_i = b^{-2i/d}$) is often increased (e.g. from 10,000 to 500,000 or 1,000,000), which _lowers_ the rotation frequencies and stretches wavelengths to accommodate the new lengths.
 
-## Short-context dataset balancing
+## Data engineering and intra-document masking
 
-Models trained exclusively on long data "forget" how to handle short tasks, so the data mix during LCPT must remain balanced between short and long documents.
+- **Short-context dataset balancing**: Models trained exclusively on long data "forget" how to handle short tasks, so the data mix during LCPT must remain balanced between short and long documents.
+- **Scarcity of genuinely long dependencies**: Most web documents are under 4K tokens. Simply concatenating random short documents to fill a 128K sequence teaches the model to ignore distant tokens. Effective LCPT upsamples naturally long-range sources (books, scientific papers, full multi-file code repositories) and packs them thoughtfully.
+- **Intra-document attention masking**: When multiple documents are packed into a single long training sequence, an explicit block-diagonal document mask prevents tokens in document $B$ from attending across the boundary into unrelated document $A$ (standard in Llama 3 and DeepSeek training recipes; made easy to fuse via FlexAttention / FlashAttention varlen).
 
 ## Stabilising logit growth
 
@@ -33,3 +35,20 @@ Mitigations:
 - **QK-Norm**: Normalising queries and keys (e.g. via RMSNorm/LayerNorm) before taking their dot product directly bounds attention logit magnitudes; now the standard stabiliser in models such as Gemma 3 and Qwen3.
 - **Logit Soft-Capping**: Explicitly capping logits with a tanh function: $\text{logits} = \text{cap} \cdot \tanh(\text{logits} / \text{cap})$. Used in Gemma 2 for both attention and final output logits (Gemma 3 later replaced attention soft-capping with QK-Norm for better FlashAttention kernel compatibility).
 - **Z-Loss Regularisation** (PaLM): A penalty term on $\log^2 \sum \exp(x)$, primarily applied to final vocabulary output logits to keep the log-partition function bounded and prevent output-layer training instability.
+
+## Long-context post-training (SFT and RL)
+
+Pre-training on long text teaches a model to _tolerate_ 128K–1M tokens without perplexity exploding, but does not automatically teach it to _retrieve and reason_ across that entire span. Long-context post-training relies heavily on **synthetic data**:
+
+- Generating multi-document QA, cross-file code comprehension, needle-in-a-haystack retrieval, and multi-hop reasoning examples where the target facts are placed uniformly across all positions (start, middle, end) of long contexts.
+- Work like [Make Your LLM Fully Utilize the Context](https://arxiv.org/abs/2404.16811) (An et al., 2024 — FILM / Information-Intensive training) showed that deliberately placing key information across arbitrary positions during fine-tuning substantially mitigates position bias without hurting short-context quality.
+
+## Evaluation: nominal vs. effective context length
+
+Getting a model to _accept_ 1M tokens mechanically is very different from getting it to _reason accurately_ over all 1M tokens:
+
+- **Lost in the Middle** (2023 — [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/pdf/2307.03172), Liu et al.): Revealed a U-shaped accuracy curve on multi-document QA and key-value retrieval — models reliably use information near the beginning or end of a prompt, but degrade sharply when relevant facts sit in the middle.
+- **Needle-in-a-Haystack (NIAH)** (Greg Kamradt, 2023): Popularised testing single-fact retrieval across depth and context length. Modern frontier models largely saturate single-needle NIAH (often >99% even at 1M tokens), making it a necessary sanity check rather than a sufficient measure of long-context intelligence.
+- **Beyond single-needle retrieval**: Harder benchmarks test whether models actually maintain reasoning quality as context grows ("context rot"):
+  - **[RULER](https://arxiv.org/pdf/2404.06654)** (Hsieh et al., NVIDIA, 2024): Expands NIAH with multi-needle retrieval, multi-hop variable tracing, aggregation, and QA — showing that most models' _effective_ context length is substantially shorter than their advertised window.
+  - **BABILong** & **NoLiMa**: Push further into multi-hop reasoning over long distractor text and non-lexical matching (where the question shares no literal keywords with the needle), exposing sharp degradation well below nominal context limits.

@@ -1,11 +1,21 @@
 export const metadata = {
   title: "KV cache and inference memory",
-  description: "KV-cache memory scaling, MQA/GQA, PagedAttention, quantisation, eviction, and StreamingLLM.",
+  description:
+    "Prefill vs. decode bottlenecks, KV-cache memory scaling, MQA/GQA/MLA, PagedAttention, prefix caching, quantisation, eviction, and StreamingLLM.",
   created: "2026-01-26",
   tags: ["AI"],
 };
 
 During autoregressive generation, each new token requires attending to all previous tokens. Storing previously computed key and value vectors (the "KV-cache") avoids recomputation, but grows linearly with sequence length.
+
+## Prefill vs. decode: why the KV cache hurts latency, not just capacity
+
+Inference has two distinct phases with opposite hardware bottlenecks:
+
+- **Prefill (processing the prompt)**: All $N$ prompt tokens are processed in parallel. Attention compute scales as $O(N^2)$ and is typically **compute-bound** (Tensor Core utilisation dominates; [Flash Attention](/research/AI/attention/flash-attention) keeps memory $O(N)$).
+- **Decode (generating token by token)**: Each generated token does only $O(N)$ arithmetic against the cached keys and values, but must **stream the entire KV cache (and model weights) from HBM into on-chip SRAM** on every single step. Decoding is therefore heavily **memory-bandwidth-bound**.
+
+This is why shrinking the KV cache matters doubly at long contexts: it determines both how many concurrent requests fit in VRAM _and_ your tokens-per-second decode latency.
 
 ## Memory footprint
 
@@ -28,8 +38,15 @@ Without GQA (i.e. using standard MHA with $L=80$, $d_{kv} = d_{model} = 8192$), 
   - Divides query heads into groups that share key-value projections.
   - Llama 2's 70B model uses 8 key-value heads for 64 query heads, resulting in an 8× cache reduction with minimal quality loss.
   - A compromise between memory and performance; standard in Llama 2/3, Mistral, and most modern inference-optimised models.
+- **Multi-Head Latent Attention (MLA)** (2024 — [DeepSeek-V2](https://arxiv.org/pdf/2405.04434), used across DeepSeek-V2/V3/R1):
+  - Instead of caching separate $K$ and $V$ vectors per head, MLA projects the hidden state down into a single shared low-rank **latent vector** $c_t^{KV}$ (e.g. $d_c = 512$ across all heads) and caches only that compressed vector.
+  - Up-projection matrices ($W^{UK}, W^{UV}$) reconstruct full per-head keys and values — and during inference they can be **absorbed** into the query and output projections ($W^Q, W^O$) via matrix associativity so the cache never even has to be decompressed into full $K$ and $V$.
+  - Because [RoPE](/research/AI/positional-encoding/rope-and-extrapolation) is position-dependent and would block weight absorption, MLA uses **decoupled RoPE**: a small separate set of positional key dimensions is cached alongside $c_t^{KV}$.
+  - Cuts KV-cache size by **93.3%** compared to DeepSeek 67B (far smaller than standard GQA too) while matching or outperforming full MHA quality.
 
-## PagedAttention
+## Serving-level memory management
+
+### PagedAttention
 
 - 2023 — [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/pdf/2309.06180)
 - Traditional approaches pre-allocate contiguous memory for the maximum sequence length, wasting 60–80% of KV-cache memory.
@@ -39,6 +56,11 @@ Without GQA (i.e. using standard MHA with $L=80$, $d_{kv} = d_{model} = 8192$), 
   - Memory is allocated block-by-block only as the sequence grows.
 - Achieves near-zero waste (under 4%) and enables 2–4× throughput improvements.
 
+### Prefix caching and prefill–decode disaggregation
+
+- **Prefix caching** ([SGLang RadixAttention](https://arxiv.org/pdf/2312.07104), vLLM Automatic Prefix Caching): Organises cached KV blocks in a radix tree / hash table so requests sharing a common prefix (system prompts, tool definitions, multi-turn conversation history, or shared documents) reuse the pre-computed KV cache instead of redoing quadratic prefill.
+- **Prefill–decode disaggregation** ([DistServe](https://arxiv.org/pdf/2401.09670), Splitwise): Runs compute-bound prefill and memory-bandwidth-bound decode on separate GPU pools, preventing a 100K-token prefill from stalling latency for other users currently decoding, and allowing different parallelism strategies for each phase.
+
 ## KV-cache compression and eviction
 
 - **Quantisation**: INT8 quantisation halves memory with negligible quality loss; INT4 quarters it with minor degradation.
@@ -46,6 +68,8 @@ Without GQA (i.e. using standard MHA with $L=80$, $d_{kv} = d_{model} = 8192$), 
 - **H2O (Heavy Hitter Oracle)**:
   - Exploits the fact that attention is often highly sparse (empirically ~95% in many layers).
   - Dynamically retains only recent tokens plus "heavy hitters" (tokens with the highest accumulated attention), enabling 5–20× cache reduction.
+  - Caveat: Eviction methods struggle in multi-turn or unpredictable retrieval settings, where a token that looks unimportant early on turns out to be needed by a later query.
+- **Offline context compression**: Methods like [LLoCO: Learning Long Contexts Offline](https://arxiv.org/abs/2404.07979) (2024) compress static documents offline into compact summary embeddings / KV states paired with lightweight LoRA adaptation.
 
 ## StreamingLLM
 
