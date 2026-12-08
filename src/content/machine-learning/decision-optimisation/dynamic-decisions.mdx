@@ -3,12 +3,7 @@ export const metadata = {
   description: "Simulating sequential decisions where today's choice changes tomorrow's state",
   created: "2023-04-08",
   tags: ["Machine Learning", "Decision Optimisation"],
-  log: [
-    {
-      date: "2026-11-01",
-      note: "Migrated from data-science-notes; retrained without the leaky same-week features and reran the rule comparison",
-    },
-  ],
+  log: [{ date: "2026-11-01", note: "Retrained without the leaky same-week features and reran the rule comparison" }],
 };
 
 In a **static** decision, what you choose this period does not affect what you face next period. If stock perishes before the next order arrives, each order can be optimised on its own, as in [continuous outcomes](/research/machine-learning/decision-optimisation/continuous-outcomes).

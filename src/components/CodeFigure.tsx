@@ -76,10 +76,12 @@ export default function CodeFigure({ children, className, ...props }: FigureProp
 
   return (
     <figure ref={figureRef} className={["code-figure", className].filter(Boolean).join(" ")} {...props}>
-      <div className="code-figure-header not-prose">
-        <span>{label}</span>
-        <CodeBlockControls figureRef={figureRef} />
-      </div>
+      {label && (
+        <div className="code-figure-header not-prose">
+          <span>{label}</span>
+          <CodeBlockControls figureRef={figureRef} />
+        </div>
+      )}
       <div className="code-figure-body" data-more-right={moreToTheRight || undefined}>
         {children}
         <div className="code-figure-fade" aria-hidden="true" />

@@ -3,12 +3,7 @@ export const metadata = {
   description: "A single number for how far a distribution has shifted, and its per-feature cousin CSI",
   created: "2023-02-21",
   tags: ["Machine Learning"],
-  log: [
-    {
-      date: "2026-11-01",
-      note: "Migrated from data-science-notes; renamed FSI to CSI and corrected its definition",
-    },
-  ],
+  log: [{ date: "2026-11-01", note: "Renamed FSI to CSI and corrected its definition" }],
 };
 
 The population stability index (PSI) summarises in one number how much a distribution has shifted between two samples, for example between training data and what the model sees in production. It bins both distributions and compares the share of items in each bin.

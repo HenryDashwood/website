@@ -3,7 +3,6 @@ export const metadata = {
   description: "Masking future tokens in self-attention",
   created: "2026-04-03",
   tags: ["AI"],
-  log: [{ date: "2026-11-01", note: "Migrated from ai-notes" }],
 };
 
 When a model generates text autoregressively it cannot know the tokens that come next. So during training each position may only attend to itself and the positions before it. We enforce that by masking out the future in the attention weights.

@@ -3,12 +3,7 @@ export const metadata = {
   description: "Whitespace as a symbol, byte fallback, and the other ideas SentencePiece adds to BPE",
   created: "2026-02-21",
   tags: ["AI"],
-  log: [
-    {
-      date: "2026-11-01",
-      note: "Merged in the ai-notes implementation; corrected how SentencePiece treats word boundaries",
-    },
-  ],
+  log: [{ date: "2026-11-01", note: "Added implementation and corrected how SentencePiece treats word boundaries" }],
 };
 
 [SentencePiece](https://github.com/google/sentencepiece) is a tokeniser library rather than a single algorithm: it can train either [BPE](/research/AI/tokenisation/byte-pair-encoding) or a Unigram model. What makes it distinctive is how it handles whitespace and everything around the core algorithm. Part of [Tokenisation](/research/AI/tokenisation/overview).

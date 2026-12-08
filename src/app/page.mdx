@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import HomeContents from "@/components/HomeContents";
+import SocialLinks from "@/components/SocialLinks";
 
 <div className="max-w-[1200px]!">
 
@@ -24,23 +24,7 @@ I've been interested in technology, especially AI, from almost the moment I left
 
 I like history, economics, and geography, especially when they help explain how places ended up the way they are.
 
-<nav aria-label="Elsewhere" className="-ml-1 mt-5 flex flex-wrap">
-  <Link href="https://github.com/HenryDashwood" target="_blank">
-    <Image src="/images/github.svg" width={44} height={44} alt="Github logo" className="rounded-lg p-1" />
-  </Link>
-  <Link href="https://www.linkedin.com/in/henry-dashwood-42497969" target="_blank">
-    <Image src="/images/linkedin.svg" width={44} height={44} alt="LinkedIn logo" className="rounded-lg p-1" />
-  </Link>
-  <Link href="https://twitter.com/hcndashwood" target="_blank">
-    <Image src="/images/twitter.svg" width={44} height={44} alt="Twitter logo" className="rounded-lg p-1" />
-  </Link>
-  <Link href="https://bsky.app/profile/hcndashwood.bsky.social" target="_blank">
-    <Image src="/images/bluesky.svg" width={44} height={44} alt="Bluesky logo" className="rounded-lg p-1" />
-  </Link>
-  <Link href="/feed.xml" target="_blank">
-    <Image src="/images/rss.svg" width={44} height={44} alt="RSS feed" className="rounded-lg p-1" />
-  </Link>
-</nav>
+<SocialLinks />
 
   </div>
 </div>

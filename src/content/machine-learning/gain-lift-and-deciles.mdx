@@ -3,7 +3,7 @@ export const metadata = {
   description: "Ranking rows by predicted probability to see where a model's positives are",
   created: "2023-02-18",
   tags: ["Machine Learning"],
-  log: [{ date: "2026-11-01", note: "Migrated from data-science-notes; fixed the lift formula" }],
+  log: [{ date: "2026-11-01", note: "Fixed the lift formula" }],
 };
 
 These curves answer a practical question: if we act on the rows the model ranks highest, how many of the positives do we reach? They use the same Titanic random forest as [Classification Metrics](/research/machine-learning/classification-metrics). In the test set 38% of passengers survived, so survival is the positive class.

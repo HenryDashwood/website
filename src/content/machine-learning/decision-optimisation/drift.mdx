@@ -3,12 +3,7 @@ export const metadata = {
   description: "When the patterns in the training data stop holding, and what to do about it",
   created: "2023-08-12",
   tags: ["Machine Learning", "Decision Optimisation"],
-  log: [
-    {
-      date: "2026-11-01",
-      note: "Migrated from data-science-notes; fixed the SHAP adjustment and reran the backtest without leaky features",
-    },
-  ],
+  log: [{ date: "2026-11-01", note: "Fixed the SHAP adjustment and reran the backtest without leaky features" }],
 };
 
 **Drift** is when the patterns in the training data no longer hold once a model is in production. Given a data-generating process $y = f(x)$, there are two main kinds:

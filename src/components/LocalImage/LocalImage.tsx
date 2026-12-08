@@ -37,24 +37,26 @@ export default function LocalImage({
   const maxWidthClass = sizeMap[size];
 
   return (
-    <div className={`m-4 flex flex-col items-center p-4 ${className}`}>
-      <div className={`w-full ${maxWidthClass} overflow-hidden`}>
+    <div className={`my-6 flex flex-col items-center ${className}`}>
+      <div className={`w-full ${maxWidthClass}`}>
         <Image
           src={src}
           alt={alt}
           width={width}
           height={height}
           priority={priority}
-          className="h-auto w-full rounded-lg shadow-lg"
+          className="h-auto w-full rounded-md border border-foreground/10"
         />
       </div>
       {caption && (
-        <div className={`mt-2 ${maxWidthClass} text-center text-sm wrap-break-word text-gray-600 italic`}>
+        <div className={`mt-2.5 ${maxWidthClass} text-center text-sm wrap-break-word text-chart-muted italic`}>
           {caption}
         </div>
       )}
       {children && (
-        <div className={`mt-2 ${maxWidthClass} text-center text-sm wrap-break-word text-gray-600`}>{children}</div>
+        <div className={`mt-2.5 ${maxWidthClass} text-center text-sm wrap-break-word text-chart-muted`}>
+          {children}
+        </div>
       )}
     </div>
   );

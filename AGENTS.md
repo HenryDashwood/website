@@ -134,3 +134,13 @@ All content lives in `src/content/`:
 - `src/app/layout.tsx` renders the `RunningHead` and content container once for the entire site. The home page (`src/app/page.mdx`) holds the intro and the full contents; there is no sidebar.
 - `src/config/researchOrder.ts` defines the custom display order of research folders and entries (interleaving folders and entries where helpful; unlisted entries fall back to folders-first alphabetical order).
 - `RESEARCH_SEQUENCES` in the same file lists folders whose notes are read in order. Each note in such a folder ends with a numbered list of the folder's notes, and the folder's running-head menu is numbered. Other folders have no ordering UI.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

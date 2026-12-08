@@ -3,7 +3,7 @@ export const metadata = {
   description: "SMOTE and class weights on a dataset with 1% positives",
   created: "2023-04-08",
   tags: ["Machine Learning"],
-  log: [{ date: "2026-11-01", note: "Migrated from data-science-notes; corrected the SMOTE variants" }],
+  log: [{ date: "2026-11-01", note: "Corrected the SMOTE variants" }],
 };
 
 The example uses the numeric columns of the [adult census](https://www.openml.org/d/1590) dataset, where the task is to predict whether someone earns more than 50K a year. To make the problem hard, we cut the positives down to 400 with `imblearn.datasets.make_imbalance`, so only about 1% of rows are positive.
