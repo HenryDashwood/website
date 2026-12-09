@@ -24,7 +24,7 @@ export default function LocalImageSideBySide({ images, className = "" }: LocalIm
               alt={image.alt}
               width={image.width || 400}
               height={image.height || 300}
-              className="h-auto w-full max-w-full rounded-md border border-foreground/10"
+              className="h-auto w-full max-w-full rounded-md"
             />
           </div>
           {image.caption && (

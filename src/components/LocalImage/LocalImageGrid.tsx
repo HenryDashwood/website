@@ -31,7 +31,7 @@ export default function LocalImageGrid({ images, columns = 2, className = "" }: 
               alt={image.alt}
               width={image.width || 300}
               height={image.height || 200}
-              className="h-auto w-full max-w-full rounded-md border border-foreground/10"
+              className="h-auto w-full max-w-full rounded-md"
             />
           </div>
           {image.caption && (

@@ -45,7 +45,7 @@ export default function LocalImage({
           width={width}
           height={height}
           priority={priority}
-          className="h-auto w-full rounded-md border border-foreground/10"
+          className="h-auto w-full rounded-md"
         />
       </div>
       {caption && (
