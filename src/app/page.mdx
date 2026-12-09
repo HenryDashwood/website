@@ -8,23 +8,24 @@ import SocialLinks from "@/components/SocialLinks";
 <h1 className="sr-only">Henry Dashwood</h1>
 
 <div className="flex flex-col gap-x-10 gap-y-4 sm:flex-row sm:items-start">
-  <Image
-    priority
-    src="/images/henry_dashwood_headshot.jpeg"
-    alt="Picture of Henry Dashwood"
-    width={200}
-    height={200}
-    className="h-auto w-40 shrink-0 rounded-lg sm:w-[200px]"
-  />
-  <div className="min-w-0 max-w-2xl [&>p:first-of-type]:mt-0">
+  <div className="flex w-40 shrink-0 flex-col gap-3 sm:w-[200px]">
+    <Image
+      priority
+      src="/images/henry_dashwood_headshot.jpeg"
+      alt="Picture of Henry Dashwood"
+      width={200}
+      height={200}
+      className="h-auto w-full rounded-lg"
+    />
+    <SocialLinks />
+  </div>
+  <div className="min-w-0 max-w-2xl [&>p:first-of-type]:mt-0 [&>p:last-of-type]:mb-0">
 
 I’m interested in cities, housing, transport, and the way technology shapes the built environment. A lot of my work has sat at the intersection of software, data, and the British planning system, so I’m especially drawn to questions about why we build so little, how institutions make decisions, and what better tools could do to improve the process.
 
 I've been interested in technology, especially AI, from almost the moment I left school and was able to see work for what it is: the means to a prosperous end. We can, and should, automate the tasks we find arduous.
 
 I like history, economics, and geography, especially when they help explain how places ended up the way they are.
-
-<SocialLinks />
 
   </div>
 </div>
