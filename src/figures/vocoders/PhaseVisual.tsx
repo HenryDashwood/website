@@ -115,7 +115,7 @@ export default function PhaseVisual() {
           onClick={() => void playWave(view, magnitude, phaseRad)}
           className="flex cursor-pointer items-center gap-1.5 font-mallory-book text-xs text-chart-ink hover:opacity-80"
         >
-          <span className="flex size-6 items-center justify-center rounded-full bg-chart-series-1 text-white">
+          <span className="flex size-6 items-center justify-center rounded-full bg-chart-series-1 text-background">
             <svg viewBox="0 0 16 16" className="size-2.5 fill-current" aria-hidden="true">
               <path d="M4 1.5v13L14 8z" />
             </svg>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import ThemePicker from "@/components/ThemePicker";
 import type { ResearchNavNode } from "@/lib/content";
 
 interface MenuItem {
@@ -147,7 +148,10 @@ export default function RunningHeadClient(props: RunningHeadProps) {
 
   return (
     <header ref={headerRef} className="relative z-30 border-b border-foreground/15 font-mallory-book text-[15px]">
-      <nav aria-label="Breadcrumb" className="mx-auto max-w-[calc(800px+4rem)] px-2 sm:px-4 md:px-6">
+      <nav
+        aria-label="Breadcrumb"
+        className="mx-auto flex max-w-[calc(800px+4rem)] items-center justify-between px-2 sm:px-4 md:px-6"
+      >
         <ol
           ref={trailRef}
           className="m-0! flex [scrollbar-width:none] list-none! items-center overflow-x-auto py-1 pl-0! whitespace-nowrap text-foreground/70 [&::-webkit-scrollbar]:hidden"
@@ -187,13 +191,14 @@ export default function RunningHeadClient(props: RunningHeadProps) {
             </li>
           ))}
         </ol>
+        <ThemePicker />
       </nav>
 
       {menu && open && (
         <div
           id={panelId}
           style={{ left: open.left, width: open.width }}
-          className="absolute top-full mt-1 max-h-[70vh] overflow-y-auto rounded-[10px] border border-foreground/15 bg-[#fbf5e9] p-2.5 shadow-[0_12px_32px_rgba(60,40,0,0.14)]"
+          className="absolute top-full mt-1 max-h-[70vh] overflow-y-auto rounded-[10px] border border-foreground/15 bg-surface p-2.5 shadow-[0_12px_32px_rgba(60,40,0,0.14)]"
         >
           <ul className="m-0! list-none! pl-0!">
             {menu.items.map((item, n) => (

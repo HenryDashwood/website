@@ -107,7 +107,7 @@ export default function WaveformPlayer() {
         <text x={(LEFT + RIGHT) / 2} y={166} textAnchor="middle" className="viz-axis" style={AXIS}>
           Time (seconds)
         </text>
-        <path d={path} fill="none" className="stroke-chart-muted" strokeOpacity={0.45} strokeWidth={1} />
+        <path d={path} fill="none" className="stroke-chart-muted" strokeOpacity={0.68} strokeWidth={1} />
         <path
           d={path}
           fill="none"

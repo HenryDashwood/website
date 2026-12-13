@@ -2,8 +2,12 @@ import Image from "next/image";
 
 import HomeContents from "@/components/HomeContents";
 import SocialLinks from "@/components/SocialLinks";
+import ThemePicker from "@/components/ThemePicker";
 
-<div className="max-w-[1200px]!">
+<div className="relative max-w-[1200px]!">
+<div className="absolute top-0 right-0 sm:-top-10 xl:top-0">
+  <ThemePicker />
+</div>
 
 <h1 className="sr-only">Henry Dashwood</h1>
 

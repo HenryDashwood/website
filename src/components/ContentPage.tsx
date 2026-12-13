@@ -17,7 +17,7 @@ import {
 function RailSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="font-mallory-book text-sm">
-      <h2 className="mt-0! mb-2! border-0! font-mallory-book! text-xs! font-semibold tracking-wider text-black/60 uppercase">
+      <h2 className="mt-0! mb-2! border-0! font-mallory-book! text-xs! font-semibold tracking-wider text-chart-muted uppercase">
         {title}
       </h2>
       {children}
@@ -65,7 +65,7 @@ function Sequence({ folder, current }: { folder: ResearchNavNode; current: strin
                 <span
                   aria-hidden="true"
                   className={`flex size-[22px] shrink-0 items-center justify-center rounded-full border border-foreground/35 text-xs font-normal ${
-                    isCurrent ? "bg-nav-background" : ""
+                    isCurrent ? "bg-nav-background text-[#2d2a24]" : ""
                   }`}
                 >
                   {i + 1}

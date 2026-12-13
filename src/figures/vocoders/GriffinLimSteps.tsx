@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Axes, Chart, Controls, Figure, Slider, TextButton, toPath } from "@/components/viz";
 
@@ -196,14 +196,14 @@ const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
 const ease = (v: number) => v * v * (3 - 2 * v); // Smoothstep: slow in, slow out
 const phase = (p: number, from: number, to: number) => ease(clamp01((p - from) / (to - from)));
 
-// Draws a spectrogram once into an image, in the theme's series-1 colour with loudness as opacity
+// Draws a spectrogram once into an image, using loudness as an alpha mask so the colour can change live
 function spectrogramImage(spectrogram: Float32Array[], kMax: number): string | null {
   const canvas = document.createElement("canvas");
   canvas.width = spectrogram.length;
   canvas.height = kMax;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--color-chart-series-1") || "#2c5d8a";
+  ctx.fillStyle = "white";
   let peak = 0;
   for (const col of spectrogram) for (const v of col) peak = Math.max(peak, v);
   const peakDb = 20 * Math.log10(peak);
@@ -217,6 +217,7 @@ function spectrogramImage(spectrogram: Float32Array[], kMax: number): string | n
 }
 
 export default function GriffinLimSteps() {
+  const maskId = useId();
   const [base, setBase] = useState<Base | null>(null);
   const [runs, setRuns] = useState<Partial<Record<Source, SourceRun>>>({});
   const [source, setSource] = useState<Source>("linear");
@@ -413,7 +414,7 @@ export default function GriffinLimSteps() {
           {CODE.map((line, i) => (
             <div
               key={i}
-              className={`border-l-2 px-3 whitespace-pre transition-colors ${
+              className={`border-l-2 px-3 whitespace-pre transition-[background-color,border-color] ${
                 i === { guess: 6, vote: 8, measure: 9, swap: 10 }[kind]
                   ? "border-nav-background bg-nav-background/25"
                   : i === 2 && swapping // The swap looks its magnitudes up in A
@@ -561,14 +562,26 @@ export default function GriffinLimSteps() {
             {/* The target spectrogram only takes part in the swap, so it's faint otherwise */}
             <g style={{ ...fade, opacity: swapping ? 1 : 0.2 }}>
               {run?.image && (
-                <image
-                  href={run.image}
-                  x={SG.left}
-                  y={SG.top}
-                  width={SG.right - SG.left}
-                  height={SG.bottom - SG.top}
-                  preserveAspectRatio="none"
-                />
+                <>
+                  <mask id={maskId}>
+                    <image
+                      href={run.image}
+                      x={SG.left}
+                      y={SG.top}
+                      width={SG.right - SG.left}
+                      height={SG.bottom - SG.top}
+                      preserveAspectRatio="none"
+                    />
+                  </mask>
+                  <rect
+                    x={SG.left}
+                    y={SG.top}
+                    width={SG.right - SG.left}
+                    height={SG.bottom - SG.top}
+                    mask={`url(#${maskId})`}
+                    className="fill-chart-series-1"
+                  />
+                </>
               )}
               <Axes left={SG.left} top={SG.top} right={SG.right} bottom={SG.bottom} />
               <text

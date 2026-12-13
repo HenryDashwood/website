@@ -29,7 +29,7 @@ async function PostList() {
       {years.map((year) => (
         <section key={year} className="mb-10 max-w-3xl">
           <h2 className="mt-0! mb-2.5! border-0! text-[1.45rem]! leading-none! tabular-nums">{year}</h2>
-          <ul className="m-0 list-none! divide-y divide-black/10 border-y border-black/10 pl-0!">
+          <ul className="m-0 list-none! divide-y divide-foreground/10 border-y border-foreground/10 pl-0!">
             {posts
               .filter((p) => p.published.startsWith(year))
               .map((post) => (

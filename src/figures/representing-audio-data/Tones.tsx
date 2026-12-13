@@ -61,7 +61,7 @@ export function Tone({ title, parts, showParts = false }: { title: string; parts
           type="button"
           onClick={() => void play(parts)}
           aria-label={`Play: ${title}`}
-          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-chart-series-1 text-white hover:opacity-85"
+          className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-chart-series-1 text-background hover:opacity-85"
         >
           <svg viewBox="0 0 16 16" className="size-2.5 fill-current" aria-hidden="true">
             <path d="M4 1.5v13L14 8z" />

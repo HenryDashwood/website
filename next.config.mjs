@@ -5,7 +5,7 @@ import { readFileSync } from "fs";
 const shikiTheme = JSON.parse(readFileSync(new URL("./src/lib/shikiTheme.json", import.meta.url), "utf-8"));
 
 const rehypePrettyCodeOptions = {
-  theme: shikiTheme,
+  theme: { light: shikiTheme, dark: "github-dark" },
   defaultLang: {
     block: "plaintext",
     inline: "plaintext",

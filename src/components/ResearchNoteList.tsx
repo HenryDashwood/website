@@ -18,7 +18,7 @@ interface ResearchNoteListProps {
 /** A list of notes with either their latest log entry or description. */
 export default function ResearchNoteList({ notes, showTopic = false }: ResearchNoteListProps) {
   return (
-    <ul className="m-0 list-none! divide-y divide-black/10 pl-0!">
+    <ul className="m-0 list-none! divide-y divide-foreground/10 pl-0!">
       {notes.map((note) => {
         const summary = note.log[0]?.note ?? note.description;
         return (

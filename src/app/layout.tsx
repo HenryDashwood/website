@@ -72,8 +72,20 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${sourceSerif.variable} ${arizonaFlare.variable} ${malloryBook.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/* Apply a saved override before first paint. CSS handles the system preference. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+          const scheme = localStorage.getItem("colour-scheme");
+          if (scheme === "dark" || scheme === "light") document.documentElement.dataset.theme = scheme;
+        } catch {}`,
+          }}
+        />
+      </head>
       <body suppressHydrationWarning>
         <RunningHead />
         <Content>{children}</Content>

@@ -4,27 +4,29 @@
 @theme {
   /* Brand colors */
   --color-nav-background: #faad19;
-  --color-background: #f4ead6;
-  --color-foreground: #2d2a24;
+  --color-background: light-dark(#f4ead6, #201e1b);
+  --color-foreground: light-dark(#2d2a24, #eee5d5);
+
+  --color-surface: light-dark(#fbf5e9, #312e29);
 
   /* Link colors */
-  --color-link: #0070f3;
+  --color-link: light-dark(#0070f3, #90c5ff);
 
   /* Code block colors */
-  --color-code-panel: #ede2c9;
-  --color-code-label: #5e574a;
-  --color-code-inline-bg: #ede2c9;
-  --color-code-inline-text: #2d2a24;
+  --color-code-panel: light-dark(#ede2c9, #2c2925);
+  --color-code-label: light-dark(#5e574a, #c5bbab);
+  --color-code-inline-bg: light-dark(#ede2c9, #38332d);
+  --color-code-inline-text: light-dark(#2d2a24, #f4ead6);
 
   /* UI element colors */
-  --color-text-muted: #666666;
+  --color-text-muted: light-dark(#666666, #bcb3a5);
 
   /* Chart/visualization colors */
-  --color-chart-ink: #2d2a24;
-  --color-chart-muted: #6b6458;
-  --color-chart-hairline: #bdb09a;
-  --color-chart-series-1: #2c5d8a;
-  --color-chart-series-2: #a5481a;
+  --color-chart-ink: var(--color-foreground);
+  --color-chart-muted: light-dark(#6b6458, #c5bbab);
+  --color-chart-hairline: light-dark(#bdb09a, #8a8071);
+  --color-chart-series-1: light-dark(#2c5d8a, #82c1f5);
+  --color-chart-series-2: light-dark(#a5481a, #ffa571);
 
   /* Fonts */
   --font-source-serif: var(--font-source-serif);
@@ -34,17 +36,18 @@
 }
 
 :root {
+  color-scheme: light dark;
   --background: var(--color-background);
   --foreground: var(--color-foreground);
   --nav-background: var(--color-nav-background);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: var(--color-background);
-    --foreground: var(--color-foreground);
-    --nav-background: var(--color-nav-background);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -148,7 +151,7 @@ pre {
   margin: 0.5rem 0;
 }
 
-/* Code blocks: a slightly darker cream panel, a strip with the language and a Copy button,
+/* Code blocks: a contrasting panel, a strip with the language and a Copy button,
    and a fade on the right edge while a long line runs off it. Colours: src/lib/shikiTheme.json */
 figure[data-rehype-pretty-code-figure] {
   margin: 1.25rem auto;
@@ -267,6 +270,13 @@ figure[data-rehype-pretty-code-figure] [data-highlighted-chars] {
 .copy-code-button:focus-visible {
   outline: 2px solid var(--color-chart-series-1);
   outline-offset: -2px;
+}
+
+/* Shiki emits a pair of colours per token. Plain spans inherit the surrounding ink. */
+.prose-content pre[data-theme] span[style*="--shiki-light"] {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+  font-style: var(--shiki-light-font-style, inherit);
+  font-weight: var(--shiki-light-font-weight, inherit);
 }
 
 /* Always keep code backgrounds transparent; Shiki still provides token colors. */
@@ -408,6 +418,11 @@ a {
 /* Handle long URLs specifically */
 a[href^="http"] {
   word-break: break-all;
+}
+
+/* Transparent plots exported with dark lettering need their original paper behind them. */
+.prose-content img {
+  background-color: #f4ead6;
 }
 
 /* Ensure images don't overflow */

@@ -65,7 +65,7 @@ export function SentencePlayback({
           type="button"
           onClick={toggle}
           aria-label={`${playing ? "Pause" : "Play"}${label ? ` ${label}` : ""}`}
-          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-chart-series-1 text-white hover:opacity-85"
+          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-chart-series-1 text-background hover:opacity-85"
         >
           <svg viewBox="0 0 16 16" className="size-3 fill-current" aria-hidden="true">
             {playing ? <path d="M3 2h3.5v12H3zM9.5 2H13v12h-3.5z" /> : <path d="M4 1.5v13L14 8z" />}

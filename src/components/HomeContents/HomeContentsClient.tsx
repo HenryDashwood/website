@@ -58,7 +58,7 @@ export default function HomeContentsClient({ pages, posts, research }: HomeConte
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter"
-            className="w-full rounded-lg border border-foreground/30 bg-[#fbf5e9] px-3.5 py-2.5 text-base text-foreground placeholder:text-foreground/50"
+            className="w-full rounded-lg border border-foreground/30 bg-surface px-3.5 py-2.5 text-base text-foreground placeholder:text-chart-muted"
           />
         </label>
       </div>
@@ -71,7 +71,7 @@ export default function HomeContentsClient({ pages, posts, research }: HomeConte
                 <li key={entry.href}>
                   <Link href={entry.href} className={rowLink}>
                     <span>{entry.title}</span>
-                    <span className="text-foreground/55">{entry.context}</span>
+                    <span className="text-chart-muted">{entry.context}</span>
                   </Link>
                 </li>
               ))}
@@ -92,7 +92,7 @@ export default function HomeContentsClient({ pages, posts, research }: HomeConte
                   <li key={post.href}>
                     <Link href={post.href} className={rowLink}>
                       <span>{post.title}</span>
-                      <span className="text-foreground/50">{post.year}</span>
+                      <span className="text-chart-muted">{post.year}</span>
                     </Link>
                   </li>
                 ))}
@@ -110,14 +110,14 @@ export default function HomeContentsClient({ pages, posts, research }: HomeConte
                   <Link href={topic.href} className="text-foreground!">
                     {topic.title}
                   </Link>
-                  <span className="font-mallory-book text-sm text-foreground/55">{topic.count}</span>
+                  <span className="font-mallory-book text-sm text-chart-muted">{topic.count}</span>
                 </h2>
                 <ul className="m-0! list-none! pl-0! text-[15px]">
                   {topic.children.map((child) => (
                     <li key={child.slug}>
                       <Link href={child.href} className={rowLink}>
                         <span>{child.title}</span>
-                        {child.children.length > 0 && <span className="text-foreground/50">{child.count}</span>}
+                        {child.children.length > 0 && <span className="text-chart-muted">{child.count}</span>}
                       </Link>
                     </li>
                   ))}

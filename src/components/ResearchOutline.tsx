@@ -14,7 +14,7 @@ function NoteRow({ node }: { node: ResearchNavNode }) {
 function OutlineNodes({ nodes, depth }: { nodes: ResearchNavNode[]; depth: number }) {
   return (
     <ul
-      className={`m-0 list-none! font-mallory-book ${depth > 0 ? "ml-1.5 border-l border-black/15 pl-4!" : "pl-0!"}`}
+      className={`m-0 list-none! font-mallory-book ${depth > 0 ? "ml-1.5 border-l border-foreground/15 pl-4!" : "pl-0!"}`}
     >
       {nodes.map((node) => (
         <li key={node.slug}>
