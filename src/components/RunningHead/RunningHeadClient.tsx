@@ -150,7 +150,7 @@ export default function RunningHeadClient(props: RunningHeadProps) {
     <header ref={headerRef} className="relative z-30 border-b border-foreground/15 font-mallory-book text-[15px]">
       <nav
         aria-label="Breadcrumb"
-        className="mx-auto flex max-w-[calc(800px+4rem)] items-center justify-between px-2 sm:px-4 md:px-6"
+        className="mx-auto flex max-w-[calc(800px+4rem)] items-center justify-between px-2 sm:px-4 md:px-6 lg:max-w-[calc(1040px+4rem)]"
       >
         <ol
           ref={trailRef}

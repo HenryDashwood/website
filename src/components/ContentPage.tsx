@@ -91,7 +91,7 @@ export default async function ContentPage({ item }: { item: ContentItem }) {
   const headings = getHeadings(item.slug);
 
   return (
-    <div className="2xl:grid 2xl:max-w-none! 2xl:grid-cols-[minmax(0,800px)_200px] 2xl:justify-center 2xl:gap-10">
+    <div className="lg:grid lg:max-w-[1040px]! lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-10">
       <article className="min-w-0">
         <h1>{item.title}</h1>
         {item.published && (
@@ -146,7 +146,7 @@ export default async function ContentPage({ item }: { item: ContentItem }) {
         )}
       </article>
 
-      <aside className="hidden 2xl:block 2xl:pt-16">
+      <aside className="hidden lg:block lg:pt-16">
         <div className="sticky top-8 flex max-h-[calc(100vh-4rem)] flex-col gap-8 overflow-y-auto pb-8">
           <OnThisPage headings={headings} />
         </div>

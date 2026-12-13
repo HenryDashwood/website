@@ -87,8 +87,7 @@ h1 {
 }
 
 /* A page title that opens the page sits flush with the top of the content */
-.prose-content > h1:first-child,
-.prose-content article > h1:first-child {
+.prose-content h1:first-child {
   margin-top: 0;
 }
 
