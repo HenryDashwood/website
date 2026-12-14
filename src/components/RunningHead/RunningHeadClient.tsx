@@ -100,6 +100,7 @@ export default function RunningHeadClient(props: RunningHeadProps) {
 
   const headerRef = useRef<HTMLElement>(null);
   const trailRef = useRef<HTMLOListElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelId = useId();
 
@@ -114,7 +115,8 @@ export default function RunningHeadClient(props: RunningHeadProps) {
   useEffect(() => {
     if (openIndex === null) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (!headerRef.current?.contains(e.target as Node)) setOpen(null);
+      const target = e.target as Node;
+      if (!trailRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(null);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -196,6 +198,7 @@ export default function RunningHeadClient(props: RunningHeadProps) {
 
       {menu && open && (
         <div
+          ref={panelRef}
           id={panelId}
           style={{ left: open.left, width: open.width }}
           className="absolute top-full mt-1 max-h-[70vh] overflow-y-auto rounded-[10px] border border-foreground/15 bg-surface p-2.5 shadow-[0_12px_32px_rgba(60,40,0,0.14)]"
