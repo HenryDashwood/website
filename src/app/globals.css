@@ -414,9 +414,9 @@ a {
   overflow-wrap: break-word;
 }
 
-/* Handle long URLs specifically */
+/* Let bare URLs break mid-word only when they would otherwise overflow; ordinary link text wraps between words */
 a[href^="http"] {
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 /* Transparent plots exported with dark lettering need their original paper behind them. */
