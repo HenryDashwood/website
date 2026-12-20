@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { AppleIcon, ChromeIcon, EdgeIcon, FirefoxIcon, GitHubIcon, GooglePlayIcon } from "@/components/BrandIcons";
+import {
+  AppleIcon,
+  ChromeIcon,
+  DownloadIcon,
+  EdgeIcon,
+  FirefoxIcon,
+  GitHubIcon,
+  GooglePlayIcon,
+} from "@/components/BrandIcons";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -13,6 +21,26 @@ export const metadata: Metadata = {
 };
 
 const MEDIA = "/media/projects";
+
+// The Writer download link follows its newest GitHub release, checked at most hourly.
+export const revalidate = 3600;
+
+const WRITER_RELEASES = "https://github.com/HenryDashwood/writer/releases/latest";
+
+/** The newest Writer disk image, or the latest release page if GitHub can't be reached. */
+async function getWriterDownload(): Promise<string> {
+  try {
+    const res = await fetch("https://api.github.com/repos/HenryDashwood/writer/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return WRITER_RELEASES;
+    const release: { assets?: { name: string; browser_download_url: string }[] } = await res.json();
+    return release.assets?.find((asset) => asset.name.endsWith(".dmg"))?.browser_download_url ?? WRITER_RELEASES;
+  } catch {
+    return WRITER_RELEASES;
+  }
+}
 
 /** A link shown as a mark and a word; `detail` finishes the name for screen readers ("iOS" → "iOS App Store"). */
 type ProjectLink = {
@@ -144,34 +172,36 @@ const STILL: Project = {
 function ProjectText({ project }: { project: Project }) {
   const { theme } = project;
   return (
-    <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
-      <Image
-        src={project.icon.src}
-        alt={project.icon.alt}
-        width={104}
-        height={104}
-        className="size-[104px] rounded-3xl bg-transparent!"
-      />
-      <div className="flex flex-col gap-2">
-        <h2 id={`${project.id}-heading`} className="m-0! text-[3.25rem]! leading-none! sm:text-[3.75rem]!">
-          {project.name}
-        </h2>
-        <p className={`m-0! font-mallory-book text-[1.0625rem] ${theme.kind}`}>{project.kind}</p>
+    <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <Image
+          src={project.icon.src}
+          alt={project.icon.alt}
+          width={64}
+          height={64}
+          className="size-16 shrink-0 rounded-[15px] bg-transparent!"
+        />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id={`${project.id}-heading`} className="m-0! text-[1.75rem]! leading-tight!">
+            {project.name}
+          </h2>
+          <p className={`m-0! font-mallory-book text-[0.9375rem] leading-snug ${theme.kind}`}>{project.kind}</p>
+        </div>
       </div>
-      <p className={`m-0! text-xl leading-normal ${theme.body}`}>{project.summary}</p>
-      <ul className={`m-0! flex flex-col gap-2 pl-5! font-mallory-book text-base leading-snug ${theme.list}`}>
+      <p className={`m-0! leading-relaxed ${theme.body}`}>{project.summary}</p>
+      <ul className={`m-0! flex flex-col gap-1.5 pl-5! font-mallory-book text-[0.9375rem] leading-snug ${theme.list}`}>
         {project.features.map((feature) => (
           <li key={feature}>{feature}</li>
         ))}
       </ul>
-      <ul className="m-0! flex list-none! flex-wrap gap-x-6 gap-y-1 pl-0! font-mallory-book text-base">
+      <ul className="m-0! flex list-none! flex-wrap gap-x-5 pl-0! font-mallory-book text-[0.9375rem]">
         {project.links.map(({ href, label, icon: Icon, detail }) => (
           <li key={href}>
             <Link
               href={href}
               className={`inline-flex min-h-11 items-center gap-2 no-underline! hover:underline! ${theme.link}`}
             >
-              <Icon className="size-[18px] shrink-0" />
+              <Icon className="size-4 shrink-0" />
               {label}
               <span className="sr-only"> {detail}</span>
             </Link>
@@ -189,49 +219,55 @@ function Phone({ src, alt, offset, ring }: { src: string; alt: string; offset?: 
       alt={alt}
       width={600}
       height={1304}
-      sizes="200px"
-      className={`aspect-[600/1304] h-auto! max-w-[200px] min-w-0 flex-1 rounded-[26px] bg-transparent! object-cover ${ring} ${
-        offset ? "sm:mt-10" : ""
+      sizes="150px"
+      className={`aspect-[600/1304] h-auto! max-w-[150px] min-w-0 flex-1 rounded-[20px] bg-transparent! object-cover ${ring} ${
+        offset ? "sm:mt-6" : ""
       }`}
     />
   );
 }
 
-export default function ProjectsPage() {
-  return (
-    <div className="max-w-[1200px]!">
-      <h1 className="mt-0! mb-14! text-[3.25rem]! leading-none! tracking-tight sm:text-[5.5rem]!">
-        Things I’ve built
-      </h1>
+export default async function ProjectsPage() {
+  const writer: Project = {
+    ...WRITER,
+    links: [
+      { href: await getWriterDownload(), label: "Download", icon: DownloadIcon, detail: "the latest Mac disk image" },
+      ...WRITER.links,
+    ],
+  };
 
-      <div className="flex flex-col gap-14">
+  return (
+    <div className="max-w-[1040px]!">
+      <h1 className="mb-8!">Things I’ve built</h1>
+
+      <div className="flex flex-col gap-8">
         <section
           id={MAGPIE.id}
           aria-labelledby={`${MAGPIE.id}-heading`}
-          className={`flex scroll-mt-8 flex-wrap items-center gap-12 overflow-hidden rounded-[28px] p-8 ring-1 ring-white/10 sm:p-16 ${MAGPIE.theme.section}`}
+          className={`flex scroll-mt-8 flex-wrap items-center gap-8 overflow-hidden rounded-2xl p-6 ring-1 ring-white/10 sm:gap-10 sm:p-10 ${MAGPIE.theme.section}`}
         >
           <ProjectText project={MAGPIE} />
-          <div className="flex min-w-0 flex-[2_1_560px] items-start gap-3 pb-2 sm:gap-[18px] sm:pb-10">
+          <div className="flex min-w-0 flex-[2_1_480px] items-start justify-center gap-3 sm:gap-4 sm:pb-6">
             <Phone
               src={`${MEDIA}/magpie-01-following.jpg`}
               alt="Magpie's Following screen listing four feeds"
-              ring="shadow-[0_0_0_6px_#262626]"
+              ring="shadow-[0_0_0_4px_#262626]"
             />
             <Phone
               src={`${MEDIA}/magpie-02-latest.jpg`}
               alt="Magpie's Latest screen with a newsletter waiting for approval"
-              ring="shadow-[0_0_0_6px_#262626]"
+              ring="shadow-[0_0_0_4px_#262626]"
               offset
             />
             <Phone
               src={`${MEDIA}/magpie-04-issue.jpg`}
               alt="Magpie reading an article aloud"
-              ring="shadow-[0_0_0_6px_#262626]"
+              ring="shadow-[0_0_0_4px_#262626]"
             />
             <Phone
               src={`${MEDIA}/magpie-05-settings.jpg`}
               alt="Magpie's settings for playback speed and voice"
-              ring="shadow-[0_0_0_6px_#262626]"
+              ring="shadow-[0_0_0_4px_#262626]"
               offset
             />
           </div>
@@ -240,27 +276,27 @@ export default function ProjectsPage() {
         <section
           id={WRITER.id}
           aria-labelledby={`${WRITER.id}-heading`}
-          className={`flex scroll-mt-8 flex-wrap items-center gap-12 overflow-hidden rounded-[28px] p-8 sm:p-16 ${WRITER.theme.section}`}
+          className={`flex scroll-mt-8 flex-wrap items-center gap-8 overflow-hidden rounded-2xl p-6 sm:gap-10 sm:p-10 ${WRITER.theme.section}`}
         >
-          <ProjectText project={WRITER} />
+          <ProjectText project={writer} />
           <Image
             src={`${MEDIA}/writer-shot.jpg`}
             alt="Writer editing a note on self-attention, with the attention formula rendered in place"
             width={1383}
             height={868}
-            sizes="(min-width: 1200px) 680px, 100vw"
-            className="h-auto! w-full min-w-0 flex-[2_1_600px] rounded-xl bg-transparent! shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_28px_56px_rgba(4,8,40,0.5)]"
+            sizes="(min-width: 1040px) 600px, 100vw"
+            className="h-auto! w-full min-w-0 flex-[2_1_480px] rounded-lg bg-transparent! shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_16px_32px_rgba(4,8,40,0.45)]"
           />
         </section>
 
         <section
           id={STILL.id}
           aria-labelledby={`${STILL.id}-heading`}
-          className={`relative flex scroll-mt-8 flex-wrap items-start gap-12 overflow-hidden rounded-[28px] p-8 pb-28 sm:p-16 sm:pb-32 ${STILL.theme.section}`}
+          className={`relative flex scroll-mt-8 flex-wrap items-start gap-8 overflow-hidden rounded-2xl p-6 pb-20 sm:gap-10 sm:p-10 sm:pb-24 ${STILL.theme.section}`}
         >
           <ProjectText project={STILL} />
-          <div className="relative flex min-w-0 flex-[2_1_560px] items-end gap-5">
-            <div className="grid min-w-0 flex-1 grid-cols-2 gap-4">
+          <div className="relative flex min-w-0 flex-[2_1_480px] items-end gap-4">
+            <div className="grid min-w-0 flex-1 grid-cols-2 gap-3">
               {[
                 ["still-facebook.jpg", "Still's settings for Facebook"],
                 ["still-instagram.jpg", "Still's settings for Instagram"],
@@ -273,8 +309,8 @@ export default function ProjectsPage() {
                   alt={alt}
                   width={1280}
                   height={800}
-                  sizes="(min-width: 1200px) 260px, 45vw"
-                  className="h-auto! w-full rounded-xl bg-transparent!"
+                  sizes="(min-width: 1040px) 230px, 45vw"
+                  className="h-auto! w-full rounded-lg bg-transparent!"
                 />
               ))}
             </div>
@@ -283,15 +319,15 @@ export default function ProjectsPage() {
               alt="Still running in Safari on iPhone"
               width={600}
               height={1304}
-              sizes="150px"
-              className="hidden h-auto! w-[150px] shrink-0 rounded-[22px] bg-transparent! shadow-[0_0_0_5px_#0f3b2e] sm:block"
+              sizes="110px"
+              className="hidden h-auto! w-[110px] shrink-0 rounded-[18px] bg-transparent! shadow-[0_0_0_4px_#0f3b2e] sm:block"
             />
           </div>
           <svg
             aria-hidden="true"
             viewBox="0 0 1200 120"
             preserveAspectRatio="none"
-            className="absolute inset-x-0 bottom-0 h-24 w-full"
+            className="absolute inset-x-0 bottom-0 h-16 w-full"
           >
             <path d="M0 60 C 200 10, 400 10, 600 55 S 1000 110, 1200 50 L 1200 120 L 0 120 Z" fill="#17876a" />
           </svg>
