@@ -70,6 +70,8 @@ function buildCrumbs(pathname: string, { research, posts, sequences }: RunningHe
       });
       nodes = node.children;
     }
+  } else if (pathname === "/projects") {
+    crumbs.push({ label: "Projects", current: true });
   } else if (pathname === "/posts") {
     crumbs.push({ label: "Posts", current: true });
   } else if (pathname.startsWith("/posts/")) {

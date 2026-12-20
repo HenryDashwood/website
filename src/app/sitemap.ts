@@ -8,6 +8,10 @@ export default async function sitemap() {
       url: process.env.WEBSITE_URL,
       lastModified: new Date(),
     },
+    {
+      url: `${process.env.WEBSITE_URL}/projects`,
+      lastModified: new Date(),
+    },
     ...items.map((item) => {
       const date = item.published ?? item.created;
       return {
