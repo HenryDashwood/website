@@ -41,6 +41,7 @@ const MAGPIE: Project = {
     { href: "/posts/magpie", label: "About Magpie" },
     { href: "https://apps.apple.com/app/id6800969346", label: "App Store" },
     { href: "https://play.google.com/apps/testing/com.henrydashwood.magpie", label: "Google Play" },
+    { href: "https://github.com/HenryDashwood/audio-reader", label: "Source on GitHub" },
   ],
   icon: { src: `${MEDIA}/magpie-icon.jpg`, alt: "Magpie app icon: a black and white magpie with a bright blue tail" },
   theme: {
