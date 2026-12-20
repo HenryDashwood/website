@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { AppleIcon, ChromeIcon, EdgeIcon, FirefoxIcon, GitHubIcon, GooglePlayIcon } from "@/components/BrandIcons";
+
 export const metadata: Metadata = {
   title: "Projects",
   description: "Two apps and a browser extension I've built: Magpie, Writer and Still.",
@@ -12,7 +14,13 @@ export const metadata: Metadata = {
 
 const MEDIA = "/media/projects";
 
-type ProjectLink = { href: string; label: string };
+/** A link shown as a mark and a word; `detail` finishes the name for screen readers ("iOS" → "iOS App Store"). */
+type ProjectLink = {
+  href: string;
+  label: string;
+  icon: (props: { className?: string }) => React.ReactNode;
+  detail: string;
+};
 
 type Project = {
   id: string;
@@ -38,10 +46,14 @@ const MAGPIE: Project = {
     "Downloads play offline",
   ],
   links: [
-    { href: "/posts/magpie", label: "About Magpie" },
-    { href: "https://apps.apple.com/app/id6800969346", label: "App Store" },
-    { href: "https://play.google.com/apps/testing/com.henrydashwood.magpie", label: "Google Play" },
-    { href: "https://github.com/HenryDashwood/audio-reader", label: "Source on GitHub" },
+    { href: "https://apps.apple.com/app/id6800969346", label: "iOS", icon: AppleIcon, detail: "App Store" },
+    {
+      href: "https://play.google.com/apps/testing/com.henrydashwood.magpie",
+      label: "Android",
+      icon: GooglePlayIcon,
+      detail: "on Google Play",
+    },
+    { href: "https://github.com/HenryDashwood/audio-reader", label: "Source", icon: GitHubIcon, detail: "on GitHub" },
   ],
   icon: { src: `${MEDIA}/magpie-icon.jpg`, alt: "Magpie app icon: a black and white magpie with a bright blue tail" },
   theme: {
@@ -64,7 +76,7 @@ const WRITER: Project = {
     "Editing commands as Markdown files: /proofread, /tighten, /critique",
     "Live preview of maths, tables and React components",
   ],
-  links: [{ href: "https://github.com/HenryDashwood/writer", label: "Source on GitHub" }],
+  links: [{ href: "https://github.com/HenryDashwood/writer", label: "Source", icon: GitHubIcon, detail: "on GitHub" }],
   icon: { src: `${MEDIA}/writer-icon.jpg`, alt: "Writer app icon: an illuminated monk thinking at a laptop" },
   theme: {
     section: "bg-[#14206b] text-[#f6ecd2]",
@@ -89,10 +101,35 @@ const STILL: Project = {
   links: [
     {
       href: "https://chromewebstore.google.com/detail/still/jncfgobacikapelknnllgmjgmpjcckbj",
-      label: "Chrome Web Store",
+      label: "Chrome",
+      icon: ChromeIcon,
+      detail: "Web Store",
     },
-    { href: "https://addons.mozilla.org/en-US/firefox/addon/still-feed-control/", label: "Firefox Add-ons" },
-    { href: "https://github.com/HenryDashwood/still", label: "Source on GitHub" },
+    {
+      href: "https://microsoftedge.microsoft.com/addons/detail/still/fpmcldomenddfippbaopgninfmgaakdi",
+      label: "Edge",
+      icon: EdgeIcon,
+      detail: "Add-ons",
+    },
+    {
+      href: "https://addons.mozilla.org/en-US/firefox/addon/still-feed-control/",
+      label: "Firefox",
+      icon: FirefoxIcon,
+      detail: "Add-ons",
+    },
+    {
+      href: "https://apps.apple.com/app/still-feed-control/id6848100632",
+      label: "iOS",
+      icon: AppleIcon,
+      detail: "App Store",
+    },
+    {
+      href: "https://apps.apple.com/app/still-feed-control/id6848100632?platform=mac",
+      label: "Mac",
+      icon: AppleIcon,
+      detail: "App Store",
+    },
+    { href: "https://github.com/HenryDashwood/still", label: "Source", icon: GitHubIcon, detail: "on GitHub" },
   ],
   icon: { src: `${MEDIA}/still-icon.png`, alt: "Still icon: two green bars above a wave" },
   theme: {
@@ -127,11 +164,16 @@ function ProjectText({ project }: { project: Project }) {
           <li key={feature}>{feature}</li>
         ))}
       </ul>
-      <ul className="m-0! flex list-none! flex-wrap gap-x-6 gap-y-2 pl-0! font-mallory-book text-base">
-        {project.links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className={`underline underline-offset-4 ${theme.link}`}>
-              {link.label}
+      <ul className="m-0! flex list-none! flex-wrap gap-x-6 gap-y-1 pl-0! font-mallory-book text-base">
+        {project.links.map(({ href, label, icon: Icon, detail }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className={`inline-flex min-h-11 items-center gap-2 no-underline! hover:underline! ${theme.link}`}
+            >
+              <Icon className="size-[18px] shrink-0" />
+              {label}
+              <span className="sr-only"> {detail}</span>
             </Link>
           </li>
         ))}
