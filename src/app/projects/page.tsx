@@ -22,26 +22,6 @@ export const metadata: Metadata = {
 
 const MEDIA = "/media/projects";
 
-// The Writer download link follows its newest GitHub release, checked at most hourly.
-export const revalidate = 3600;
-
-const WRITER_RELEASES = "https://github.com/HenryDashwood/writer/releases/latest";
-
-/** The newest Writer disk image, or the latest release page if GitHub can't be reached. */
-async function getWriterDownload(): Promise<string> {
-  try {
-    const res = await fetch("https://api.github.com/repos/HenryDashwood/writer/releases/latest", {
-      headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return WRITER_RELEASES;
-    const release: { assets?: { name: string; browser_download_url: string }[] } = await res.json();
-    return release.assets?.find((asset) => asset.name.endsWith(".dmg"))?.browser_download_url ?? WRITER_RELEASES;
-  } catch {
-    return WRITER_RELEASES;
-  }
-}
-
 /** A link shown as a mark and a word; `detail` finishes the name for screen readers ("iOS" → "iOS App Store"). */
 type ProjectLink = {
   href: string;
@@ -104,7 +84,15 @@ const WRITER: Project = {
     "Editing commands as Markdown files: /proofread, /tighten, /critique",
     "Live preview of maths, tables and React components",
   ],
-  links: [{ href: "https://github.com/HenryDashwood/writer", label: "Source", icon: GitHubIcon, detail: "on GitHub" }],
+  links: [
+    {
+      href: "https://github.com/HenryDashwood/writer/releases/latest/download/Writer.dmg",
+      label: "Download",
+      icon: DownloadIcon,
+      detail: "the latest Mac disk image",
+    },
+    { href: "https://github.com/HenryDashwood/writer", label: "Source", icon: GitHubIcon, detail: "on GitHub" },
+  ],
   icon: { src: `${MEDIA}/writer-icon.jpg`, alt: "Writer app icon: an illuminated monk thinking at a laptop" },
   theme: {
     section: "bg-[#14206b] text-[#f6ecd2]",
@@ -227,15 +215,7 @@ function Phone({ src, alt, offset, ring }: { src: string; alt: string; offset?: 
   );
 }
 
-export default async function ProjectsPage() {
-  const writer: Project = {
-    ...WRITER,
-    links: [
-      { href: await getWriterDownload(), label: "Download", icon: DownloadIcon, detail: "the latest Mac disk image" },
-      ...WRITER.links,
-    ],
-  };
-
+export default function ProjectsPage() {
   return (
     <div className="max-w-[1040px]!">
       <h1 className="mb-8!">Things I’ve built</h1>
@@ -278,7 +258,7 @@ export default async function ProjectsPage() {
           aria-labelledby={`${WRITER.id}-heading`}
           className={`flex scroll-mt-8 flex-wrap items-center gap-8 overflow-hidden rounded-2xl p-6 sm:gap-10 sm:p-10 ${WRITER.theme.section}`}
         >
-          <ProjectText project={writer} />
+          <ProjectText project={WRITER} />
           <Image
             src={`${MEDIA}/writer-shot.jpg`}
             alt="Writer editing a note on self-attention, with the attention formula rendered in place"
